@@ -2,7 +2,7 @@
    index.html   one file preview, pages on # links (the shared artifact)
    launch/      one address per page for going live: /, /about/, /optima-crm/, /athleo/, /contact/
 """
-import re, glob, os, json, shutil, html
+import re, glob, os, json, shutil, html, hashlib
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))  # run from anywhere
 DOMAIN = 'https://optimaventures.ae'
@@ -117,6 +117,8 @@ css = css.replace('url(assets/', 'url(')
 open(OUT + '/assets/site.css', 'w').write(css)
 js = re.search(r'<script>\n(.*)</script>', parts['90_js'], re.S).group(1).replace('{{LEAD_URL}}', LEAD_URL)
 open(OUT + '/assets/site.js', 'w').write(js)
+# a fingerprint of each file in its link, so browsers and Cloudflare fetch the new one after every change
+VER = {k: hashlib.sha1(v.encode()).hexdigest()[:10] for k, v in (('css', css), ('js', js))}
 
 ORG = {
     '@type': 'Organization', '@id': DOMAIN + '/#org', 'name': 'OptimaVentures', 'legalName': 'OptimaVentures Consultancy FZCO',
@@ -191,7 +193,7 @@ for k, p in PAGES.items():
         '<meta property="og:url" content="%s">\n<meta property="og:image" content="%s">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n' % (url, img) +
         '<meta name="twitter:card" content="summary_large_image">\n' +
         '<link rel="preload" href="%sassets/fonts/archivo-black.woff" as="font" type="font/woff" crossorigin>\n' % root +
-        '<link rel="stylesheet" href="%sassets/site.css">\n' % root)
+        '<link rel="stylesheet" href="%sassets/site.css?v=%s">\n' % (root, VER['css']))
     h = h.replace('<script>document.documentElement', extra + '<script>document.documentElement')
     h = h.replace('</head>', ld(k, view_html[k]) + '\n</head>')
     h = h.replace('<body>', '<body data-page="%s">' % k)
@@ -201,7 +203,7 @@ for k, p in PAGES.items():
     styles.clear()
     v = re.sub(r'(<div class="view" data-view="[^"]+" id="[^"]+")\s+hidden>', r'\1>', v)
     t = take_styles(tail); styles.clear()
-    doc = h + v + t + '<script src="%sassets/site.js"></script>\n</body>\n</html>\n' % root
+    doc = h + v + t + '<script src="%sassets/site.js?v=%s"></script>\n</body>\n</html>\n' % (root, VER['js'])
     doc = links(doc, k, root)
     d = OUT + '/' + p['path']
     os.makedirs(d, exist_ok=True)
