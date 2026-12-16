@@ -2,9 +2,10 @@
 <div class="view" data-view="home" id="home">
 
 <style>
-/* hero: both products at once. Optima CRM on the web and Athleo on a phone, each with its name above it */
-.home .f0{left:26%;top:27%;width:50%}
-.home .ph{left:79%;top:22%;width:18.5%}
+/* hero: both products at once. Optima CRM on a tablet and Athleo on a phone, the same height, each with its name below it */
+.home .f0{left:25%;top:29%;width:54%}
+.home .tab>img{display:block;width:100%;height:auto}
+.home .ph{left:82.5%;top:29%;width:15%}
 .home .f0.st-ath,.home .ph-crm{display:none}
 .home .p-blade{left:30%}
 .p-pt{display:inline-flex;align-items:center;gap:.6cqw;padding:.45cqw .9cqw .45cqw .45cqw;border-radius:999px;background:#fff;border:1px solid #D3DEEA;box-shadow:0 1cqw 2cqw -1.2cqw rgba(11,26,58,.45);font-size:max(13px,1.05cqw);font-weight:700;color:var(--ink);z-index:2;white-space:nowrap}
@@ -67,10 +68,10 @@
                 <li data-ic="unit"><em>Optima CRM · Developers</em><b>Unit reserved</b><small>Availability updated for your brokers</small></li>
                 <li data-ic="cast"><em>Athleo · Broadcasts</em><b>Session moved</b><small>Every family told at once</small></li>
               </ul>
-            <div class="dash f0 st st-crm"><i></i><img src="assets/crm-pipeline-hd.webp" alt="" width="1463" height="1128" fetchpriority="high"><span class="p-pt"><img src="assets/optima-crm-logo.webp" alt="" width="112" height="111">Optima CRM</span></div>
+            <div class="shadow tab f0 st st-crm"><img src="assets/crm-tablet.webp" alt="" width="870" height="505" fetchpriority="high"><span class="p-pt"><img src="assets/optima-crm-logo.webp" alt="" width="112" height="111">Optima CRM</span></div>
             <div class="dash f0 st st-ath"><i></i><img src="assets/ath-dash.webp" alt="" width="1128" height="564"></div>
             <div class="frame ph ph-crm st st-crm"><img src="assets/crm-agent-phone-hd.webp" alt="" width="739" height="1600" fetchpriority="high"></div>
-            <div class="shadow ph ph-ath st st-ath"><img src="assets/ath-p3.webp" alt="" width="444" height="900"><span class="p-pt"><img src="assets/athleo-mark.webp" alt="" width="112" height="88">Athleo</span></div>
+            <div class="shadow ph ph-ath st st-ath"><img src="assets/ath-hero.webp" alt="" width="600" height="1263"><span class="p-pt"><img src="assets/athleo-mark.webp" alt="" width="112" height="88">Athleo</span></div>
           </div>
         </div>
         <p class="p-h p-b" aria-hidden="true"><span>You run</span><span>the business.</span></p>
@@ -160,6 +161,7 @@
 .js .sol-pic.in~.co.l{transform:translate(calc(-100% + 8px),-50%)}
 .js .sol-pic.in~.co:nth-of-type(2){transition-delay:.15s}.js .sol-pic.in~.co:nth-of-type(3){transition-delay:.3s}
 @media (prefers-reduced-motion:reduce){.js .co{transition:none}}
+@media(max-width:1100px){.co span{font-size:12px;padding:5px 10px}.co i{width:14px;height:14px}}
 @media(max-width:700px){.co{display:none}}
 @media(max-width:899px){.sol-head{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:1000px){.sol-top{grid-template-columns:minmax(0,1fr);gap:var(--sp4)}.sol-top .aud4{order:3}.sol-top .sol-fig{order:2}}
@@ -254,10 +256,10 @@
           <div><dt>Developers</dt><dd><ul class="chips"><li>Unit inventory</li><li>Reservations</li><li>SPA and Oqood</li><li>Payment plans</li><li>Broker commissions</li></ul></dd></div>
         </dl>
       <div class="sol-fig">
-        <div class="sol-pic sl rv"><img src="assets/show-crm-leads-hd.webp" alt="Optima CRM lead management: new inquiries from every source and the pipeline on the web, with the agent mobile app" width="2000" height="902" loading="lazy"></div>
+        <div class="sol-pic sl rv"><img src="assets/crm-connected.webp" alt="Optima CRM lead management: new inquiries from every source and the pipeline on the web, in sync with the agent mobile app" width="1600" height="721" loading="lazy"></div>
         <p class="co" style="--x:17.5%;--y:31%" aria-hidden="true"><i></i><span>Leads not yet contacted</span></p>
         <p class="co" style="--x:47%;--y:37.5%" aria-hidden="true"><i></i><span>Pipeline by status</span></p>
-        <p class="co l" style="--x:78%;--y:52%" aria-hidden="true"><i></i><span>Agent mobile app</span></p>
+        <p class="co l" style="--x:80%;--y:69%" aria-hidden="true"><i></i><span>Agent mobile app</span></p>
       </div>
       </div>
     </div>
@@ -276,10 +278,10 @@
           <div><dt>Events and courts</dt><dd><ul class="chips"><li>Tournaments</li><li>Court booking</li></ul></dd></div>
         </dl>
       <div class="sol-fig">
-        <div class="sol-pic sl r rv"><img src="assets/ath-panel-fees.webp" alt="Athleo sports academy software: monthly fees and payments on the web and on a phone" width="1600" height="721" loading="lazy"></div>
-        <p class="co" style="--x:20%;--y:33.4%" aria-hidden="true"><i></i><span>Collected this month</span></p>
-        <p class="co" style="--x:36.6%;--y:55.2%" aria-hidden="true"><i></i><span>Overdue fees flagged</span></p>
-        <p class="co l" style="--x:68%;--y:71.5%" aria-hidden="true"><i></i><span>What parents see</span></p>
+        <div class="sol-pic sl r rv"><img src="assets/ath-connected.webp" alt="Athleo sports academy software: fee records on the web, in sync with what parents see in the app" width="1600" height="721" loading="lazy"></div>
+        <p class="co" style="--x:58.3%;--y:33.3%" aria-hidden="true"><i></i><span>Collection rate</span></p>
+        <p class="co" style="--x:18.9%;--y:40.1%" aria-hidden="true"><i></i><span>See who is overdue</span></p>
+        <p class="co l" style="--x:77.4%;--y:81.1%" aria-hidden="true"><i></i><span>What parents see</span></p>
       </div>
       </div>
     </div>

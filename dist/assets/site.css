@@ -265,9 +265,10 @@ html:not([data-preview]) .pv{display:none!important}
 .bh.pin .bh-stage{position:sticky;top:var(--hd);height:calc(100svh - var(--hd));display:flex;flex-direction:column;justify-content:center}
 .bh.pin .bh-cover{display:block;position:absolute;inset:0;z-index:1;background:var(--blade);will-change:clip-path}
 .bh.pin .bh-next{position:absolute;inset:0;background:none;display:flex;align-items:center;opacity:0;visibility:hidden}
-/* hero: both products at once. Optima CRM on the web and Athleo on a phone, each with its name above it */
-.home .f0{left:26%;top:27%;width:50%}
-.home .ph{left:79%;top:22%;width:18.5%}
+/* hero: both products at once. Optima CRM on a tablet and Athleo on a phone, the same height, each with its name below it */
+.home .f0{left:25%;top:29%;width:54%}
+.home .tab>img{display:block;width:100%;height:auto}
+.home .ph{left:82.5%;top:29%;width:15%}
 .home .f0.st-ath,.home .ph-crm{display:none}
 .home .p-blade{left:30%}
 .p-pt{display:inline-flex;align-items:center;gap:.6cqw;padding:.45cqw .9cqw .45cqw .45cqw;border-radius:999px;background:#fff;border:1px solid #D3DEEA;box-shadow:0 1cqw 2cqw -1.2cqw rgba(11,26,58,.45);font-size:max(13px,1.05cqw);font-weight:700;color:var(--ink);z-index:2;white-space:nowrap}
@@ -359,6 +360,7 @@ html:not([data-preview]) .pv{display:none!important}
 .js .sol-pic.in~.co.l{transform:translate(calc(-100% + 8px),-50%)}
 .js .sol-pic.in~.co:nth-of-type(2){transition-delay:.15s}.js .sol-pic.in~.co:nth-of-type(3){transition-delay:.3s}
 @media (prefers-reduced-motion:reduce){.js .co{transition:none}}
+@media(max-width:1100px){.co span{font-size:12px;padding:5px 10px}.co i{width:14px;height:14px}}
 @media(max-width:700px){.co{display:none}}
 @media(max-width:899px){.sol-head{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:1000px){.sol-top{grid-template-columns:minmax(0,1fr);gap:var(--sp4)}.sol-top .aud4{order:3}.sol-top .sol-fig{order:2}}
