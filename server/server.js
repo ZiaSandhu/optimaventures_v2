@@ -1,0 +1,152 @@
+/*
+  OptimaVentures website server.
+
+  - POST /api/lead takes a demo request from the website's forms and sends it to Optima CRM as a Quick Lead.
+    The Optima CRM user ID is read from the environment (or server/.env) and never reaches the browser.
+  - Any other GET serves the built site from ../dist, so this one process can run the whole website.
+    If Nginx already serves dist/, point only /api/lead at this server (see nginx.conf.example).
+
+  No packages to install. Needs Node 18 or newer (built in fetch).
+  Start:  CRM_USER=... node server/server.js     or put the settings in server/.env
+*/
+'use strict';
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+
+/* settings: from server/.env if it exists, then from the environment */
+const envFile = path.join(__dirname, '.env');
+if (fs.existsSync(envFile)) {
+  for (const line of fs.readFileSync(envFile, 'utf8').split(/\r?\n/)) {
+    const m = line.match(/^\s*([A-Z_][A-Z0-9_]*)\s*=\s*(.*?)\s*$/);
+    if (m && !(m[1] in process.env)) process.env[m[1]] = m[2].replace(/^["']|["']$/g, '');
+  }
+}
+const PORT = Number(process.env.PORT || 8080);
+const HOST = process.env.HOST || '127.0.0.1';
+/* testing: leads go to the staging CRM. For launch set CRM_URL=https://app.optima-crm.io/v3/accounts/quick-lead in server/.env */
+const CRM_URL = process.env.CRM_URL || 'https://stage.optima-crm.io/v3/accounts/quick-lead';
+const CRM_USER = process.env.CRM_USER || '';
+const CRM_SOURCE = 'ov-website';
+const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://optimaventures.ae,https://www.optimaventures.ae')
+  .split(',').map(s => s.trim()).filter(Boolean);
+const ROOT = path.resolve(__dirname, '..', 'dist');
+
+if (!CRM_USER) console.warn('CRM_USER is not set: demo requests will be refused until it is.');
+
+/* a few requests per visitor are plenty; this keeps scripts from flooding the CRM */
+const RATE_MAX = 5, RATE_WINDOW = 10 * 60 * 1000;
+const hits = new Map();
+const tooMany = ip => {
+  const now = Date.now(), list = (hits.get(ip) || []).filter(t => now - t < RATE_WINDOW);
+  list.push(now); hits.set(ip, list);
+  if (hits.size > 5000) for (const [k, v] of hits) if (!v.some(t => now - t < RATE_WINDOW)) hits.delete(k);
+  return list.length > RATE_MAX;
+};
+
+const clean = (v, max = 300) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f]+/g, ' ').trim().slice(0, max);
+const cleanText = (v, max = 2000) => String(v == null ? '' : v).replace(/[\u0000-\u0009\u000b-\u001f\u007f]+/g, ' ').trim().slice(0, max);
+
+/* phone as digits with the country code, the way Optima CRM expects it (971501234567) */
+const mobileOf = d => {
+  const n = clean(d.phone, 40).replace(/\D/g, '');
+  if (!n) return '';
+  const cc = clean(d.country_code, 8);
+  if (cc && cc !== 'other') return cc.replace(/\D/g, '') + n.replace(/^0+/, '');
+  return n.replace(/^00/, '');
+};
+
+/* the form's answers in the shape of an Optima CRM Quick Lead */
+const toLead = d => {
+  const full = clean(d.name, 120).replace(/\s+/g, ' ');
+  const bits = full.split(' ');
+  const lead = { full_name: full, forename: bits[0], source: CRM_SOURCE };
+  if (bits.length > 1) lead.surname = bits.slice(1).join(' ');
+  const email = clean(d.email, 200);
+  if (email) lead.email = email;
+  const m = mobileOf(d);
+  if (m) lead.mobile = m.length <= 15 ? Number(m) : m;
+  const interest = clean(d.interest, 60), module = clean(d.module, 60), biz = clean(d.business_type, 60);
+  const want = interest === 'General enquiry' ? 'General enquiry'
+    : 'Demo of ' + (interest || 'our solutions') + (module ? ' (' + module + ')' : biz ? ' for ' + biz : '');
+  const company = clean(d.company, 160), size = clean(d.team_size, 40), loc = clean(d.location, 60), msg = cleanText(d.message);
+  lead.message = [want, company && 'Company: ' + company, size && 'Team size: ' + size, loc && 'Location: ' + loc, msg && 'Message: ' + msg]
+    .filter(Boolean).join('\n');
+  const meta = { source: CRM_SOURCE, form: clean(d.form, 40), interest, module, business_type: biz, company, team_size: size, location: loc, page: clean(d.page, 200) };
+  lead.e_meta = Object.fromEntries(Object.entries(meta).filter(([, v]) => v));
+  return lead;
+};
+
+const json = (res, code, body, extra = {}) => {
+  res.writeHead(code, Object.assign({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }, extra));
+  res.end(JSON.stringify(body));
+};
+
+const readBody = req => new Promise((ok, bad) => {
+  let size = 0; const chunks = [];
+  req.on('data', c => { size += c.length; if (size > 32 * 1024) { bad(new Error('too large')); req.destroy(); } else chunks.push(c); });
+  req.on('end', () => ok(Buffer.concat(chunks).toString('utf8')));
+  req.on('error', bad);
+});
+
+const handleLead = async (req, res) => {
+  const origin = req.headers.origin;
+  if (origin && !ALLOWED_ORIGINS.includes(origin)) return json(res, 403, { ok: false });
+  const ip = clean(String(req.headers['x-forwarded-for'] || '').split(',')[0] || req.socket.remoteAddress, 60);
+  if (tooMany(ip)) return json(res, 429, { ok: false });
+  let d;
+  try { d = JSON.parse(await readBody(req)); } catch (e) { return json(res, 400, { ok: false }); }
+  if (!d || typeof d !== 'object') return json(res, 400, { ok: false });
+  /* the hidden "website" field is a trap for bots: say thank you and send nothing */
+  if (clean(d.website)) return json(res, 200, { ok: true });
+  const lead = toLead(d);
+  if (!lead.full_name || (!lead.email && !lead.mobile)) return json(res, 400, { ok: false });
+  if (lead.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lead.email)) return json(res, 400, { ok: false });
+  if (!CRM_USER) return json(res, 503, { ok: false });
+  try {
+    const r = await fetch(CRM_URL + '?user=' + encodeURIComponent(CRM_USER), {
+      method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(lead), signal: AbortSignal.timeout(15000),
+    });
+    const text = await r.text();
+    let j = null; try { j = JSON.parse(text); } catch (e) {}
+    if (!r.ok || (j && (j.success === false || j.status === 'error' || j.error))) {
+      console.error(new Date().toISOString(), 'Optima CRM refused the lead:', r.status, text.slice(0, 300));
+      return json(res, 502, { ok: false });
+    }
+    return json(res, 200, { ok: true });
+  } catch (e) {
+    console.error(new Date().toISOString(), 'Optima CRM could not be reached:', e.message);
+    return json(res, 502, { ok: false });
+  }
+};
+
+/* the built site, for when this process serves the whole website */
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json',
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon',
+  '.woff': 'font/woff', '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8', '.mp4': 'video/mp4' };
+const serveFile = (req, res) => {
+  let p;
+  try { p = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch (e) { res.writeHead(400); return res.end(); }
+  let f = path.normalize(path.join(ROOT, p));
+  if (!f.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
+  if (fs.existsSync(f) && fs.statSync(f).isDirectory()) {
+    if (!p.endsWith('/')) { res.writeHead(301, { Location: p + '/' }); return res.end(); }
+    f = path.join(f, 'index.html');
+  }
+  if (!fs.existsSync(f)) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Not found'); }
+  const ext = path.extname(f).toLowerCase();
+  res.writeHead(200, { 'Content-Type': TYPES[ext] || 'application/octet-stream', 'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=604800' });
+  if (req.method === 'HEAD') return res.end();
+  fs.createReadStream(f).pipe(res);
+};
+
+http.createServer((req, res) => {
+  const url = req.url.split('?')[0];
+  if (url === '/api/lead') {
+    if (req.method === 'POST') return handleLead(req, res);
+    return json(res, 405, { ok: false }, { Allow: 'POST' });
+  }
+  if (req.method === 'GET' || req.method === 'HEAD') return serveFile(req, res);
+  res.writeHead(405); res.end();
+}).listen(PORT, HOST, () => console.log(`OptimaVentures website on http://${HOST}:${PORT}, sending leads to ${new URL(CRM_URL).host}`));

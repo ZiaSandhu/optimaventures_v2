@@ -1,0 +1,188 @@
+<!-- ================= ABOUT ================= -->
+<div class="view" data-view="about" id="about-page" hidden>
+
+<style>
+.about .p-dot{left:14%;top:9%}
+.about .p-blade{left:34%}
+.about .sign{left:22%;top:17%;width:56%;background:#fff;border-radius:1cqw;box-shadow:0 2.4cqw 5cqw -2cqw rgba(11,26,58,.4);padding:1.6cqw 2cqw}
+.sign li{list-style:none;display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0 12px;padding:1.2cqw 0}
+.sign li+li{border-top:1px solid var(--line)}
+.sign b{font-family:var(--disp);font-weight:400;font-size:2.6cqw;line-height:1.1}
+.sign time{font-size:2cqw;font-weight:600;font-variant-numeric:tabular-nums}
+.sign small{grid-column:1/-1;font-size:max(12px,1.05cqw);color:var(--muted);margin-top:.3cqw}
+.sign li:first-child small{color:var(--blue);font-weight:600}
+@media(max-width:899px){.about .p-vis{height:min(76vw,460px)}.about .p-dot{left:6%;top:5%}.about .sign{left:16%;top:14%;width:76%;padding:8px 12px;border-radius:8px}.sign li{padding:7px 0;gap:0 8px}.sign b{font-size:16px}.sign time{font-size:14px}.sign small{font-size:11px;margin-top:2px}}
+/* our story: every solution starts with a real problem */
+.story .cols{--n:2}
+.story small{display:block;font-size:14px;font-weight:600;color:#BFD9EF}
+.pq{margin-top:10px;font-family:var(--disp);font-size:clamp(20px,2vw,28px);line-height:1.18;max-width:24ch}
+.fix{display:flex;align-items:flex-start;gap:12px;margin-top:20px}
+.fix img{width:34px;height:34px;object-fit:contain;flex:none;background:#fff;border-radius:6px;padding:4px}
+.fix p{font-size:16px;line-height:1.5;color:rgba(255,255,255,.9)}
+.fix p b{color:#fff}
+.fix .go{display:inline-flex;margin-top:6px;font-size:15px}
+.story-end{margin-top:clamp(28px,3.4vw,44px);font-size:clamp(16px,1.3vw,18px);line-height:1.55;color:rgba(255,255,255,.88);max-width:70ch}
+</style>
+<section class="bh" data-bh>
+  <div class="bh-stage">
+    <div class="bh-cover" aria-hidden="true"></div>
+    <div class="wrap bh-body">
+    <div class="poster about">
+      <h1 class="mk p-k">About OptimaVentures, a software solutions company in Dubai</h1>
+      <p class="p-h p-a"><span>Solutions</span><span>that fit</span><span class="sr"> the way you work.</span></p>
+      <div class="p-vis" data-slant aria-hidden="true">
+        <div class="p-beams"></div>
+        <div class="p-blade"></div>
+        <div class="p-dot"></div>
+        <div class="p-obj">
+          <ul class="sign">
+            <li><b>Dubai</b><time data-tz="Asia/Dubai"></time><small>OptimaVentures · UAE and the GCC</small></li>
+            <li><b>Marbella</b><time data-tz="Europe/Madrid"></time><small>OptimaSys · Spain and Europe</small></li>
+            <li><b>Lahore</b><time data-tz="Asia/Karachi"></time><small>OptimaGeeks · research and development</small></li>
+          </ul>
+        </div>
+      </div>
+      <p class="p-h p-b" aria-hidden="true"><span>the way</span><span>you work.</span></p>
+      <div class="p-low">
+        <p class="p-lead">OptimaVentures Consultancy FZCO is a software solutions company in Dubai Silicon Oasis and part of the Optima group. We make Optima CRM for real estate companies and Athleo for sports academies, set each one up around the way our clients work, and stay with them every day after.</p>
+        <div class="p-cta"><a class="btn navy" href="#contact">Book a demo</a><a class="btn line" href="https://wa.me/971508750960" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg><span><span class="t">Chat on </span>WhatsApp</span></a></div>
+      </div>
+    </div>
+    </div>
+    <div class="bh-next on-blue story">
+      <div class="wrap">
+        <p class="mk">Our story</p>
+        <h2 class="h2">Every solution starts with a real problem.</h2>
+        <div class="cols">
+          <div>
+            <small>Real estate</small>
+            <p class="pq">Leads came from three portals at once, cheques sat in drawers and off plan sales lived in spreadsheets.</p>
+            <div class="fix"><img src="assets/optima-crm-logo.webp" alt="" width="112" height="111"><p><b>Optima CRM</b>, for brokerages, property managers and developers in the UAE, the GCC and Europe.<br><a class="go" href="#optima-crm">Explore Optima CRM</a></p></div>
+          </div>
+          <div>
+            <small>Sports academies and coaching</small>
+            <p class="pq">Academy owners spent more time chasing fees than coaching.</p>
+            <div class="fix"><img src="assets/athleo-mark.webp" alt="" width="112" height="88"><p><b>Athleo</b>, the complete platform for academies and coaches in the UAE.<br><a class="go" href="#athleo">Explore Athleo</a></p></div>
+          </div>
+        </div>
+        <p class="story-end">Optima CRM and Athleo are built by one team across the Optima group: OptimaSys leads the core technology, OptimaGeeks runs research and development, and OptimaVentures shapes and builds the products for the UAE and the GCC, then runs each system with its clients.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+/* leadership: notes only, no photos. Each leader gets a blade monogram taken from the logo */
+.lds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,4vw,56px);margin-top:clamp(36px,4.6vw,60px)}
+.ld-top{display:flex;align-items:flex-end;gap:18px}
+.mono{position:relative;width:96px;height:124px;flex:none}
+.mono::before{content:"";position:absolute;left:0;top:0;width:22px;height:22px;border-radius:50%;background:var(--slate)}
+.mono span{position:absolute;inset:6px 0 0 24px;clip-path:polygon(38% 0,100% 0,62% 100%,0 100%);background:var(--blade);display:grid;place-items:center;color:#fff;font-family:var(--disp);font-size:30px;letter-spacing:-.02em}
+.mono.two span{font-size:21px;letter-spacing:-.04em}
+.ld .h3{font-size:clamp(22px,2vw,28px)}
+.ld-r{font-size:15px;color:var(--muted);margin-top:4px}
+.ld-q{margin-top:22px;padding-top:18px;border-top:2px solid var(--ink);font-size:clamp(17px,1.4vw,19px);line-height:1.5}
+.ld .go{margin-top:16px;background-color:transparent;border:0;padding:0 0 3px;font:inherit;font-weight:600;font-size:15px;cursor:pointer}
+.letter{border:0;padding:0;background:transparent;width:min(680px,94vw);margin:auto}
+.letter::backdrop{background:rgba(11,26,58,.6)}
+.lt-in{position:relative;color:var(--ink);background:#fff;border-radius:8px;padding:clamp(28px,5vw,56px) clamp(24px,5vw,56px) clamp(28px,4vw,44px);overflow:hidden}
+.lt-in::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--blade)}
+.lt-k{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--blue)}
+.lt-n{font-family:var(--disp);font-weight:400;font-size:clamp(28px,3vw,38px);margin-top:8px}
+.lt-r{font-size:15px;color:var(--muted);margin-top:2px}
+.lt-b{margin-top:24px;display:grid;gap:14px;font-size:17px;line-height:1.65;color:var(--text)}
+.lt-sig{margin-top:26px;font-family:var(--disp);font-size:22px}
+.lt-x{position:absolute;right:14px;top:14px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:22px;line-height:1;cursor:pointer}
+@media(max-width:899px){.lds{grid-template-columns:minmax(0,1fr)}.mono{width:80px;height:104px}.mono span{font-size:26px}}
+</style>
+<section class="sec" id="leadership">
+  <div class="wrap">
+    <p class="mk">Leadership</p>
+    <h2 class="h2" style="margin-top:16px">The people who answer for it</h2>
+    <div class="lds">
+      <article class="ld">
+        <div class="ld-top"><div class="mono two" aria-hidden="true"><span>MA</span></div><div><h3 class="h3">Muhammad Azhar</h3><p class="ld-r">Chief Executive Officer</p></div></div>
+        <p class="ld-q">We make software that businesses actually run on, and we stay with it long after go live.</p>
+        <button class="go ld-open" type="button" aria-haspopup="dialog">Read Muhammad Azhar's note</button>
+        <template><p>OptimaVentures exists to make software that businesses actually run on. Software only works when it fits the way a business works, and when someone stays with it after the first day.</p><p>Each of our solutions started with a real problem. In real estate, leads came from three portals at once, cheques sat in drawers and off plan sales lived in spreadsheets. Academy owners told us they spent more time chasing fees than coaching. We built for those problems, and we set every solution up around the client in front of us.</p><p>If something we do sounds useful for your business, I am happy to talk.</p></template>
+      </article>
+      <article class="ld">
+        <div class="ld-top"><div class="mono two" aria-hidden="true"><span>UT</span></div><div><h3 class="h3">Uzma Tabassum</h3><p class="ld-r">Managing Director</p></div></div>
+        <p class="ld-q">My job is to make sure every client feels looked after long after the demo.</p>
+        <button class="go ld-open" type="button" aria-haspopup="dialog">Read Uzma's note</button>
+        <template><p>Our team in Dubai does the onboarding, training and day to day support ourselves. We sit with your people until the system is part of their routine, and we stay on WhatsApp, because that is where our clients already are.</p><p>If anything ever falls short, I want to hear about it directly.</p></template>
+      </article>
+      <article class="ld">
+        <div class="ld-top"><div class="mono two" aria-hidden="true"><span>MA</span></div><div><h3 class="h3">Muhammad Arslan</h3><p class="ld-r">Chief Technology Officer</p></div></div>
+        <p class="ld-q">We build both products as one team across the Optima group, so what our clients here need shapes what we build next.</p>
+        <button class="go ld-open" type="button" aria-haspopup="dialog">Read Muhammad Arslan's note</button>
+        <template><p>Every client runs on the same platform, so when we fix something or add a feature, everyone gets it at no extra cost. Each client's data is kept separate, and people only see what their role allows.</p><p>We would rather ship small improvements often than make big promises. If something is not working for you, tell us.</p></template>
+      </article>
+    </div>
+  </div>
+</section>
+<dialog class="letter" id="letter" aria-labelledby="ltN">
+  <div class="lt-in">
+    <button class="lt-x" type="button" id="ltX" aria-label="Close">×</button>
+    <p class="lt-k"><span class="mini" aria-hidden="true"></span>A note from</p>
+    <h2 class="lt-n" id="ltN"></h2>
+    <p class="lt-r" id="ltR"></p>
+    <div class="lt-b" id="ltB"></div>
+    <p class="lt-sig" id="ltS"></p>
+  </div>
+</dialog>
+
+
+<style>
+/* where we are: the Optima group on the world map */
+.where-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 64px;align-items:end}
+.where-head .h2{margin-top:16px}
+.office{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;margin-top:20px;padding-top:22px;border-top:1px solid var(--line);font-size:15px}
+.office b{font-weight:700}
+.office a.go{font-size:15px}
+@media(max-width:899px){
+  .where-head{grid-template-columns:minmax(0,1fr)}
+}
+</style>
+<section class="sec" id="where">
+  <div class="wrap">
+    <div class="where-head">
+      <div><p class="mk">Where we are</p><h2 class="h2">One group, three cities</h2></div>
+      <p class="lead">In the UAE, Saudi Arabia and the GCC, you deal with OptimaVentures in Dubai, in your own time zone.</p>
+    </div>
+    <div class="wm light rv">
+          <div class="wm-map" aria-hidden="true">
+            <div class="wm-fade"><div class="wm-dots"></div></div>
+            <svg class="wm-arc" viewBox="0 0 1600 600" preserveAspectRatio="none"><path d="M151 265C330 150 600 220 753 378"/><path d="M753 378C800 320 870 290 943 314"/></svg>
+            <span class="wm-pin" style="--x:9.45%;--y:44.2%"></span><span class="wm-pin us" style="--x:47.04%;--y:63%"></span><span class="wm-pin" style="--x:58.96%;--y:52.4%"></span>
+          </div>
+          <ul class="wm-cos">
+            <li class="wm-co" style="--x:9.45%;--y:44.2%;--d:.1s"><span class="wm-lg"><img src="assets/grp-optimasys.webp" alt="" width="44" height="44"><b>OptimaSys</b></span><small>Marbella, Spain · <time data-tz="Europe/Madrid"></time></small><em>Core technology</em></li>
+            <li class="wm-co us dn" style="--x:47.04%;--y:63%;--d:.25s"><span class="wm-lg"><img src="assets/ov-logo.webp" alt="OptimaVentures" width="190" height="42"></span><small>Dubai, UAE · <time data-tz="Asia/Dubai"></time></small><em>Your team: setup, training and support</em></li>
+            <li class="wm-co" style="--x:58.96%;--y:52.4%;--d:.4s"><span class="wm-lg"><img src="assets/grp-optimageeks.webp" alt="OptimaGeeks" width="170" height="38"></span><small>Lahore, Pakistan · <time data-tz="Asia/Karachi"></time></small><em>Research and development</em></li>
+          </ul>
+        </div>
+    <div class="office"><b>Dubai Silicon Oasis, Dubai, UAE</b><a href="https://wa.me/971508750960" target="_blank" rel="noopener">+971 50 875 0960</a><a href="mailto:info@optimaventures.ae">info@optimaventures.ae</a><a class="go" href="https://www.google.com/maps/search/?api=1&amp;query=Dubai+Silicon+Oasis%2C+Dubai" target="_blank" rel="noopener">Open in Maps</a></div>
+  </div>
+</section>
+
+<style>
+/* mission and vision, set like the hero: one statement on each side of the blade */
+.mv{border-top:1px solid var(--line)}
+/* mission and vision side by side, read left to right, on the same line */
+.mv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp5) var(--sp6)}
+.mv-a,.mv-b{border-top:2px solid var(--ink);padding-top:var(--sp3)}
+.mv small{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:var(--blue)}
+.mv .disp{margin-top:12px;font-size:clamp(22px,2.3vw,32px);line-height:1.18;text-wrap:balance}
+@media(max-width:899px){.mv-grid{grid-template-columns:minmax(0,1fr);gap:var(--sp5)}}
+</style>
+<section class="sec mv">
+  <div class="wrap">
+    <p class="mk">What we are here for</p>
+    <div class="mv-grid" style="margin-top:clamp(28px,3.6vw,48px)">
+      <div class="mv-a"><small>Our mission <span class="pv pv-note">Draft</span></small><p class="disp">To make software that fits the way each business works, and to stay with every client long after go live.</p></div>
+      <div class="mv-b"><small>Our vision <span class="pv pv-note">Draft</span></small><p class="disp">To be the solutions company that businesses across the UAE and the GCC trust first, with the whole Optima group behind them.</p></div>
+    </div>
+  </div>
+</section>
+</div>

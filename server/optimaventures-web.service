@@ -1,0 +1,15 @@
+# systemd service: keeps the website server running and restarts it after a reboot.
+# Copy to /etc/systemd/system/, then: sudo systemctl enable --now optimaventures-web
+[Unit]
+Description=OptimaVentures website server
+After=network.target
+
+[Service]
+WorkingDirectory=/var/www/optimaventures_v2
+ExecStart=/usr/bin/node server/server.js
+Restart=always
+User=www-data
+Environment=NODE_ENV=production
+
+[Install]
+WantedBy=multi-user.target
