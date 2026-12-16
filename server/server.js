@@ -7,7 +7,7 @@
     Nginx (or Apache) sits in front for the domain and HTTPS and passes requests here (see nginx.conf.example).
 
   No packages to install. Needs Node 18 or newer (built in fetch).
-  On a server, install it as a service with: bash server/install.sh  (runs in the background, restarts after a reboot)
+  On the server it runs in Docker: docker compose up -d --build  (see docker-compose.yml)
   For a quick look on your own computer: node server/server.js
 */
 'use strict';

@@ -1,0 +1,11 @@
+# The OptimaVentures website in one small container: it serves the built site (dist/)
+# and sends demo requests from /api/lead to Optima CRM. Settings come from server/.env at run time.
+FROM node:22-alpine
+WORKDIR /app
+COPY server/server.js server/server.js
+COPY dist dist
+ENV NODE_ENV=production HOST=0.0.0.0 PORT=3107
+USER node
+EXPOSE 3107
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 CMD wget -q -O /dev/null http://127.0.0.1:3107/ || exit 1
+CMD ["node", "server/server.js"]

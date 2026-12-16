@@ -1,0 +1,16 @@
+# Start or update:   docker compose up -d --build
+# Live log:          docker compose logs -f
+services:
+  web:
+    build: .
+    image: optimaventures-web
+    container_name: optimaventures-web
+    restart: unless-stopped
+    env_file: server/.env
+    environment:
+      # inside the container the server must listen on all addresses; these win over server/.env
+      HOST: 0.0.0.0
+      PORT: 3107
+    ports:
+      # reachable only from this server (for Nginx in front). Change the first number if 3107 is taken
+      - "127.0.0.1:${WEB_PORT:-3107}:3107"

@@ -14,7 +14,8 @@ The pages are static. One small Node server (`server/`) receives the demo reques
 | `src/logos/`, `src/testimonials.json` | Client logos and the two approved client quotes. |
 | `src/tools/gen_detail.py` | Writes the detailed sections of the Optima CRM and Athleo pages. |
 | `src/build.py` | Builds `dist/` and `preview/` from `src/`. |
-| `server/` | The small Node server: it serves `dist/` and sends demo requests to Optima CRM. `install.sh` sets it up as a service. |
+| `server/` | The small Node server: it serves `dist/` and sends demo requests to Optima CRM. |
+| `Dockerfile`, `docker-compose.yml` | Run the site in a container on the server. |
 
 ## Build
 
@@ -59,20 +60,20 @@ The one file preview (`preview/index.html`) never sends anything. It tells the v
 
 The newsletter form in the footer is separate. It is not a lead (the CRM needs a name), so it has its own `NEWSLETTER_URL` in `src/parts/90_js.html` and stays in preview mode until a list is chosen.
 
-## Run it on the VPS
+## Run it on the server (Docker)
 
-Needs Node 18 or newer. There are no packages to install.
+The site runs in one small container (`Dockerfile`, `docker-compose.yml`). Nothing needs installing on the server besides Docker.
 
-1. Clone the repo on the server and create `server/.env` from `server/.env.example`. Set `CRM_USER`, and a `PORT` no other program uses (3107 by default).
-2. From the project folder, run `bash server/install.sh`. It installs the server as a systemd service that runs in the background and starts again after a reboot. It also checks Node, `.env` and the port, and prints what to add to Nginx.
-3. Point the domain at it with Nginx (see `server/nginx.conf.example`): Nginx handles the domain and HTTPS and passes every request to the server. The server serves the pages from `dist/` and handles `/api/lead`.
-4. For HTTPS, run `sudo certbot --nginx -d optimaventures.ae -d www.optimaventures.ae`.
+1. Clone the repo on the server and create `server/.env` from `server/.env.example` (at least `CRM_USER`). It is read when the container starts and is never copied into the image.
+2. Start it: `docker compose up -d --build`. The site answers on `http://127.0.0.1:3107`, on that server only. If 3107 is taken, start with `WEB_PORT=3110 docker compose up -d --build`.
+3. Point the domain at it with your reverse proxy. For Nginx, see `server/nginx.conf.example`. For a proxy that runs in Docker (such as Nginx Proxy Manager or Traefik), point it at container `optimaventures-web`, port 3107.
+4. Turn on HTTPS in the proxy, for example `sudo certbot --nginx -d optimaventures.ae -d www.optimaventures.ae`.
 
 Day to day:
 
-- **Update the site:** `git pull` in the project folder. Page changes are live straight away.
-- **After changing `server/.env` or `server/server.js`:** `sudo systemctl restart optimaventures-web`.
-- **Live log, including refused leads:** `sudo journalctl -u optimaventures-web -f`.
+- **Update the site:** `git pull && docker compose up -d --build`.
+- **After changing `server/.env`:** `docker compose up -d --force-recreate`.
+- **Live log, including refused leads:** `docker compose logs -f`.
 
 ## Before launch
 
