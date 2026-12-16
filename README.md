@@ -14,7 +14,7 @@ The pages are static. One small Node server (`server/`) receives the demo reques
 | `src/logos/`, `src/testimonials.json` | Client logos and the two approved client quotes. |
 | `src/tools/gen_detail.py` | Writes the detailed sections of the Optima CRM and Athleo pages. |
 | `src/build.py` | Builds `dist/` and `preview/` from `src/`. |
-| `server/` | The small Node server that sends demo requests to Optima CRM (and can serve `dist/`). |
+| `server/` | The small Node server: it serves `dist/` and sends demo requests to Optima CRM. `install.sh` sets it up as a service. |
 
 ## Build
 
@@ -63,14 +63,16 @@ The newsletter form in the footer is separate. It is not a lead (the CRM needs a
 
 Needs Node 18 or newer. There are no packages to install.
 
-1. Copy the repo to the server, for example `/var/www/optimaventures_v2`.
-2. Create `server/.env` from `server/.env.example` and set `CRM_USER`. This file is never committed.
-3. Start the server: `node server/server.js`. It listens on `127.0.0.1:8080`.
-4. To keep it running, use the systemd unit `server/optimaventures-web.service`.
-5. Serve the site with Nginx, using `server/nginx.conf.example`: Nginx serves `dist/` and passes `/api/lead` to the server.
-   Without Nginx, the Node server can serve `dist/` itself. Put it behind any proxy that handles HTTPS.
+1. Clone the repo on the server and create `server/.env` from `server/.env.example`. Set `CRM_USER`, and a `PORT` no other program uses (3107 by default).
+2. From the project folder, run `bash server/install.sh`. It installs the server as a systemd service that runs in the background and starts again after a reboot. It also checks Node, `.env` and the port, and prints what to add to Nginx.
+3. Point the domain at it with Nginx (see `server/nginx.conf.example`): Nginx handles the domain and HTTPS and passes every request to the server. The server serves the pages from `dist/` and handles `/api/lead`.
+4. For HTTPS, run `sudo certbot --nginx -d optimaventures.ae -d www.optimaventures.ae`.
 
-After a change in `src/`, run `cd src && python3 build.py` and deploy again. The server does not need a restart for site changes.
+Day to day:
+
+- **Update the site:** `git pull` in the project folder. Page changes are live straight away.
+- **After changing `server/.env` or `server/server.js`:** `sudo systemctl restart optimaventures-web`.
+- **Live log, including refused leads:** `sudo journalctl -u optimaventures-web -f`.
 
 ## Before launch
 

@@ -4,10 +4,11 @@
   - POST /api/lead takes a demo request from the website's forms and sends it to Optima CRM as a Quick Lead.
     The Optima CRM user ID is read from the environment (or server/.env) and never reaches the browser.
   - Any other GET serves the built site from ../dist, so this one process can run the whole website.
-    If Nginx already serves dist/, point only /api/lead at this server (see nginx.conf.example).
+    Nginx (or Apache) sits in front for the domain and HTTPS and passes requests here (see nginx.conf.example).
 
   No packages to install. Needs Node 18 or newer (built in fetch).
-  Start:  CRM_USER=... node server/server.js     or put the settings in server/.env
+  On a server, install it as a service with: bash server/install.sh  (runs in the background, restarts after a reboot)
+  For a quick look on your own computer: node server/server.js
 */
 'use strict';
 const http = require('http');
@@ -22,7 +23,7 @@ if (fs.existsSync(envFile)) {
     if (m && !(m[1] in process.env)) process.env[m[1]] = m[2].replace(/^["']|["']$/g, '');
   }
 }
-const PORT = Number(process.env.PORT || 8080);
+const PORT = Number(process.env.PORT || 3107);
 const HOST = process.env.HOST || '127.0.0.1';
 /* testing: leads go to the staging CRM. For launch set CRM_URL=https://app.optima-crm.io/v3/accounts/quick-lead in server/.env */
 const CRM_URL = process.env.CRM_URL || 'https://stage.optima-crm.io/v3/accounts/quick-lead';
@@ -141,7 +142,7 @@ const serveFile = (req, res) => {
   fs.createReadStream(f).pipe(res);
 };
 
-http.createServer((req, res) => {
+const server = http.createServer((req, res) => {
   const url = req.url.split('?')[0];
   if (url === '/api/lead') {
     if (req.method === 'POST') return handleLead(req, res);
@@ -149,4 +150,10 @@ http.createServer((req, res) => {
   }
   if (req.method === 'GET' || req.method === 'HEAD') return serveFile(req, res);
   res.writeHead(405); res.end();
-}).listen(PORT, HOST, () => console.log(`OptimaVentures website on http://${HOST}:${PORT}, sending leads to ${new URL(CRM_URL).host}`));
+});
+server.on('error', e => {
+  if (e.code === 'EADDRINUSE') console.error(`Port ${PORT} is already used by another program. Set a free PORT in server/.env and start again.`);
+  else console.error(e.message);
+  process.exit(1);
+});
+server.listen(PORT, HOST, () => console.log(`OptimaVentures website on http://${HOST}:${PORT}, sending leads to ${new URL(CRM_URL).host}`));
