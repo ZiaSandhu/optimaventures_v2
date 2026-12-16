@@ -1711,7 +1711,12 @@ li:hover>.tip,li:focus>.tip{opacity:1;transform:translate(-50%,0)}
 .tile input:checked+.tile-in{border-color:var(--navy);background:var(--tint);box-shadow:inset 0 0 0 1px var(--navy)}
 .tile input:checked+.tile-in::after{content:"";position:absolute;right:14px;top:14px;width:6px;height:16px;background:var(--navy);transform:skewX(-17deg);border-radius:1px}
 .tile input:focus-visible+.tile-in{outline:3px solid #7FB0DA;outline-offset:2px}
-.df-sub{margin-top:16px}
+.df-sub{margin-top:18px;padding:16px;border-radius:10px;background:var(--tint)}
+.df-intro{font-size:14px;line-height:1.5;color:var(--text);margin-bottom:14px}
+.df-q+.df-q{margin-top:16px}
+.df-q .pills span{min-height:38px;font-size:13.5px}
+.df-q .err-t{margin-top:6px}
+.more-tg[hidden]{display:none}
 .pills{display:flex;flex-wrap:wrap;gap:8px}
 .pills label{position:relative;margin:0}
 .pills input{position:absolute;opacity:0;width:1px;height:1px}
@@ -1737,6 +1742,7 @@ li:hover>.tip,li:focus>.tip{opacity:1;transform:translate(-50%,0)}
 .err-t{display:none;font-size:13px;color:#B42318;margin-top:6px}
 .field.err input,.field.err .phone,.field.err .tile-in{border-color:#D92D20}
 .field.err .err-t{display:block}
+.field.err .pills span{border-color:#D92D20}
 .more-tg{display:inline-block;margin-top:18px;background:none;border:0;padding:0;font-weight:600;font-size:15px;color:var(--blue);cursor:pointer}
 .more-tg span{font-weight:400;color:var(--muted)}
 .more{margin-top:16px}
@@ -1814,19 +1820,17 @@ a.ch::after{content:"";width:8px;height:8px;border-top:2px solid var(--blue);bor
     <p class="err-t">Please choose one.</p>
   </div>
   <div class="df-sub" data-sub hidden>
-    <p class="df-l" id="fc-bl">What do you need most? <span>(optional)</span></p>
-    <div class="pills" role="radiogroup" aria-labelledby="fc-bl">
-      <label><input type="radio" name="business_type" value="Lead management"><span>Lead management</span></label>
-      <label><input type="radio" name="business_type" value="Brokerage"><span>Brokerage</span></label>
-      <label><input type="radio" name="business_type" value="Property management"><span>Property management</span></label>
-      <label><input type="radio" name="business_type" value="Developer"><span>Developer</span></label>
-    </div>
+    <p class="df-intro">Tell us a little about your business and we'll prepare a walkthrough built around a setup like yours.</p>
+    <div class="field df-q" data-radio data-q1></div>
+    <div class="field df-q" data-radio data-q2 hidden></div>
+    <div class="field df-q" data-radio><p class="df-l" id="fc-rl">Your role?</p><div class="pills" role="radiogroup" aria-labelledby="fc-rl"><label><input type="radio" name="role" value="Owner / Director" required><span>Owner / Director</span></label><label><input type="radio" name="role" value="Manager" required><span>Manager</span></label><label><input type="radio" name="role" value="Team member" required><span>Team member</span></label></div><p class="err-t">Please choose one.</p></div>
+    <div class="field df-q" data-radio><p class="df-l" id="fc-sl">When do you want to start?</p><div class="pills" role="radiogroup" aria-labelledby="fc-sl"><label><input type="radio" name="start" value="This month" required><span>This month</span></label><label><input type="radio" name="start" value="In 1–3 months" required><span>In 1 to 3 months</span></label><label><input type="radio" name="start" value="Just exploring" required><span>Just exploring</span></label></div><p class="err-t">Please choose one.</p></div>
   </div>
   <p class="asked" data-asked hidden>You asked about <b data-mod></b><button type="button" data-modx aria-label="Remove this">×</button></p>
   <input type="hidden" name="module" data-modv>
   <div class="grid2">
     <div class="field"><label for="fc-name">Full name</label><input id="fc-name" name="name" autocomplete="name" required><p class="err-t">Please enter your name.</p></div>
-    <div class="field"><label for="fc-co">Company <span class="opt">(optional)</span></label><input id="fc-co" name="company" autocomplete="organization"></div>
+    <div class="field"><label for="fc-co"><span data-col>Company</span> <span class="opt" data-coo>(optional)</span></label><input id="fc-co" name="company" autocomplete="organization"><p class="err-t">Please enter your company name.</p></div>
     <div class="field"><label for="fc-email">Work email</label><input id="fc-email" name="email" type="email" autocomplete="email" required><p class="err-t">Please enter a valid email address.</p></div>
     <div class="field"><label for="fc-phone">Phone or WhatsApp</label><div class="phone"><select name="country_code" aria-label="Country code"><option>+971</option><option>+966</option><option>+974</option><option>+968</option><option>+973</option><option>+965</option><option>+34</option><option>+44</option><option>+92</option><option>+91</option><option value="other">Other</option></select><input id="fc-phone" name="phone" type="tel" autocomplete="tel-national" required></div><p class="err-t">Please enter a phone number.</p></div>
     <div class="field full"><label for="fc-msg">What would you like to improve? <span class="opt">(optional)</span></label><textarea id="fc-msg" name="message" rows="3" placeholder="For example: we lose track of portal leads, or parents pay late"></textarea></div>
@@ -2037,19 +2041,17 @@ html.dw-open{overflow:hidden}
     <p class="err-t">Please choose one.</p>
   </div>
   <div class="df-sub" data-sub hidden>
-    <p class="df-l" id="fd-bl">What do you need most? <span>(optional)</span></p>
-    <div class="pills" role="radiogroup" aria-labelledby="fd-bl">
-      <label><input type="radio" name="business_type" value="Lead management"><span>Lead management</span></label>
-      <label><input type="radio" name="business_type" value="Brokerage"><span>Brokerage</span></label>
-      <label><input type="radio" name="business_type" value="Property management"><span>Property management</span></label>
-      <label><input type="radio" name="business_type" value="Developer"><span>Developer</span></label>
-    </div>
+    <p class="df-intro">Tell us a little about your business and we'll prepare a walkthrough built around a setup like yours.</p>
+    <div class="field df-q" data-radio data-q1></div>
+    <div class="field df-q" data-radio data-q2 hidden></div>
+    <div class="field df-q" data-radio><p class="df-l" id="fd-rl">Your role?</p><div class="pills" role="radiogroup" aria-labelledby="fd-rl"><label><input type="radio" name="role" value="Owner / Director" required><span>Owner / Director</span></label><label><input type="radio" name="role" value="Manager" required><span>Manager</span></label><label><input type="radio" name="role" value="Team member" required><span>Team member</span></label></div><p class="err-t">Please choose one.</p></div>
+    <div class="field df-q" data-radio><p class="df-l" id="fd-sl">When do you want to start?</p><div class="pills" role="radiogroup" aria-labelledby="fd-sl"><label><input type="radio" name="start" value="This month" required><span>This month</span></label><label><input type="radio" name="start" value="In 1–3 months" required><span>In 1 to 3 months</span></label><label><input type="radio" name="start" value="Just exploring" required><span>Just exploring</span></label></div><p class="err-t">Please choose one.</p></div>
   </div>
   <p class="asked" data-asked hidden>You asked about <b data-mod></b><button type="button" data-modx aria-label="Remove this">×</button></p>
   <input type="hidden" name="module" data-modv>
   <div class="grid2">
     <div class="field"><label for="fd-name">Full name</label><input id="fd-name" name="name" autocomplete="name" required><p class="err-t">Please enter your name.</p></div>
-    <div class="field"><label for="fd-co">Company <span class="opt">(optional)</span></label><input id="fd-co" name="company" autocomplete="organization"></div>
+    <div class="field"><label for="fd-co"><span data-col>Company</span> <span class="opt" data-coo>(optional)</span></label><input id="fd-co" name="company" autocomplete="organization"><p class="err-t">Please enter your company name.</p></div>
     <div class="field"><label for="fd-email">Work email</label><input id="fd-email" name="email" type="email" autocomplete="email" required><p class="err-t">Please enter a valid email address.</p></div>
     <div class="field"><label for="fd-phone">Phone or WhatsApp</label><div class="phone"><select name="country_code" aria-label="Country code"><option>+971</option><option>+966</option><option>+974</option><option>+968</option><option>+973</option><option>+965</option><option>+34</option><option>+44</option><option>+92</option><option>+91</option><option value="other">Other</option></select><input id="fd-phone" name="phone" type="tel" autocomplete="tel-national" required></div><p class="err-t">Please enter a phone number.</p></div>
     <div class="field full"><label for="fd-msg">What would you like to improve? <span class="opt">(optional)</span></label><textarea id="fd-msg" name="message" rows="3" placeholder="For example: we lose track of portal leads, or parents pay late"></textarea></div>
@@ -2401,30 +2403,83 @@ html.dw-open{overflow:hidden}
     }));
   }
 
-  /* demo form: one design, used on the Contact page and in the side panel */
-  const BIZ = { "Lead Management": "Lead management", "Brokerage Platform": "Brokerage", "Property Management": "Property management", "Developer Platform": "Developer" };
+  /* demo form: one design, used on the Contact page and in the side panel.
+     For real estate it asks the same questions as our Facebook lead forms, so every lead is scored the same way.
+     Question 1 and 2 depend on the part of Optima CRM the visitor came from; the general form is used otherwise */
+  const SIZE = {
+    agents: ["Number of agents?", ["Under 10", "10–50", "51–200", "200+"]],
+    units: ["Units you manage?", ["Under 100", "100–500", "500–2,000", "2,000+"]],
+    projects: ["Projects selling or building?", ["1–2", "3–5", "6–10", "More than 10"]],
+    team: ["Team handling leads?", ["Under 10", "10–50", "51–200", "200+"]]
+  };
+  const CRMQ = {
+    general: { q1: "Your business?", opts: ["Brokerage", "Property management", "Developer", "Individual agent", "Other business with many leads", "Something else"],
+      size: a => ({ "Brokerage": "agents", "Property management": "units", "Developer": "projects", "Other business with many leads": "team", "Something else": "team" })[a] },
+    "Property Management": { q1: "Which describes you?", opts: ["Property management company", "We manage our own buildings", "Facilities management company", "Brokerage with a leasing / PM team", "Something else"], size: () => "units" },
+    "Brokerage Platform": { q1: "Which describes you?", opts: ["Brokerage with agents", "Individual agent", "Developer with an in-house sales team", "Property management company", "Something else"], size: () => "agents" },
+    "Developer Platform": { q1: "Which describes you?", opts: ["Developer with active projects", "Preparing our first project", "Development management company", "Brokerage selling projects for developers", "Something else"], size: () => "projects" }
+  };
+  /* shown as "10 to 50"; sent exactly as the Facebook answer ("10–50") */
+  const say = v => v.replace(/(\d)–(\d)/g, "$1 to $2");
+  const esc = v => v.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  const pills = (pre, name, label, opts) => `<p class="df-l" id="${pre}-${name}l">${label}</p><div class="pills" role="radiogroup" aria-labelledby="${pre}-${name}l">` +
+    opts.map(o => `<label><input type="radio" name="${name}" value="${esc(o)}" required><span>${esc(say(o))}</span></label>`).join("") + `</div><p class="err-t">Please choose one.</p>`;
   const initForm = w => {
     const form = $("form", w), sub = $("[data-sub]", w), asked = $("[data-asked]", w), modv = $("[data-modv]", w);
-    const radios = $$('input[name="interest"]', w);
+    const radios = $$('input[name="interest"]', w), q1 = $("[data-q1]", w), q2 = $("[data-q2]", w);
+    const pre = $('input[name="name"]', w).id.split("-")[0];
+    const co = $('input[name="company"]', w), tg = $(".more-tg", w), more = $(".more", w);
+    let plat = "general";
     const check = f => {
+      if (f.closest("[hidden]")) { f.classList.remove("err"); return true; }
       let ok;
       if (f.hasAttribute("data-radio")) ok = !!$("input[type=radio]:checked", f);
-      else { const el = $("input[required]", f); ok = !el || el.checkValidity(); }
+      else { const el = $("input[required]", f); ok = !el || (el.value.trim() !== "" && el.checkValidity()); }
       f.classList.toggle("err", !ok); return ok;
     };
-    const showSub = () => { const v = (radios.find(r => r.checked) || {}).value; sub.hidden = v !== "Optima CRM"; if (sub.hidden) $$('input[name="business_type"]', w).forEach(r => { r.checked = false; }); };
-    const setModule = m => { modv.value = m || ""; $("[data-mod]", w).textContent = m || ""; asked.hidden = !m; };
+    const drawQ2 = () => {
+      const a = ($('input[name="q1"]:checked', w) || {}).value, k = plat === "general" ? (a ? CRMQ.general.size(a) : null) : CRMQ[plat].size(), had = ($('input[name="q2"]:checked', w) || {}).value;
+      if (!k) { q2.hidden = true; q2.innerHTML = ""; q2.removeAttribute("data-k"); return; }
+      q2.hidden = false;
+      if (q2.dataset.k === k) return;
+      q2.dataset.k = k; q2.innerHTML = pills(pre, "q2", SIZE[k][0], SIZE[k][1]);
+      const keep = had && $$('input[name="q2"]', q2).find(x => x.value === had); if (keep) keep.checked = true;
+    };
+    const drawQ1 = () => {
+      q1.innerHTML = pills(pre, "q1", CRMQ[plat].q1, CRMQ[plat].opts); q1.classList.remove("err");
+      $$('input[name="q1"]', q1).forEach(r => r.addEventListener("change", () => { q1.classList.remove("err"); drawQ2(); }));
+      q2.removeAttribute("data-k"); drawQ2();
+    };
+    const showSub = () => {
+      const crm = (radios.find(r => r.checked) || {}).value === "Optima CRM";
+      sub.hidden = !crm;
+      /* real estate: the company name is one of the questions, and size is asked above, so the optional extras step aside */
+      co.required = crm; $("[data-coo]", w).hidden = crm; $("[data-col]", w).textContent = crm ? "Company name" : "Company";
+      if (!crm) co.closest(".field").classList.remove("err");
+      tg.hidden = crm; if (crm) { more.hidden = true; tg.setAttribute("aria-expanded", "false"); }
+    };
+    const setModule = m => {
+      modv.value = m || ""; $("[data-mod]", w).textContent = m || ""; asked.hidden = !m;
+      const p = CRMQ[m] ? m : "general";
+      if (p !== plat || !q1.innerHTML) { plat = p; drawQ1(); }
+    };
+    form.addEventListener("change", e => { const f = e.target.closest(".field"); if (f && f.classList.contains("err")) check(f); });
     $$(".field input", w).forEach(i => i.addEventListener("input", () => { const f = i.closest(".field"); if (f.classList.contains("err")) check(f); }));
     radios.forEach(r => r.addEventListener("change", () => { r.closest(".field").classList.remove("err"); showSub(); }));
     $("[data-modx]", w).addEventListener("click", () => setModule(""));
-    const tg = $(".more-tg", w), more = $(".more", w);
-    tg.addEventListener("click", () => { const o = more.hidden; more.hidden = !o; tg.setAttribute("aria-expanded", o); if (o) $("input", more).focus(); });
+    tg.addEventListener("click", () => { const o = more.hidden; more.hidden = !o; tg.setAttribute("aria-expanded", o); if (o) $("select", more).focus(); });
+    setModule("");
     const wa = d => "https://wa.me/971508750960?text=" + encodeURIComponent("Hello, I would like a demo of " + (d.interest && d.interest !== "General enquiry" ? d.interest : "your solutions") + (d.module ? " (" + d.module + ")" : "") + ". My name is " + (d.name || "") + ".");
     const submit = async () => {
       const bad = $$(".field", form).filter(f => !check(f));
       if (bad.length) { const el = $("input:not([type=hidden])", bad[0]); if (el) el.focus(); return; }
       const d = Object.fromEntries(new FormData(form).entries());
       const trap = d.website; delete d.website;
+      if (d.interest === "Optima CRM") {
+        d.platform = plat; d.business_q = CRMQ[plat].q1;
+        if (d.q2) d.size_q = SIZE[q2.dataset.k][0];
+        delete d.team_size; delete d.location;
+      } else ["q1", "q2", "role", "start"].forEach(k => delete d[k]);
       Object.keys(d).forEach(k => { if (d[k] === "") delete d[k]; });
       d.form = w.closest("dialog") ? "demo panel" : "contact page";
       const btn = $(".df-go", form); btn.disabled = true; btn.textContent = "Sending";
@@ -2434,10 +2489,10 @@ html.dw-open{overflow:hidden}
       if (res === "failed") { $("[data-badwa]", w).href = wa(d); w.classList.add("bad"); $(".df-state.bad", w).focus(); return; }
       const first = String(d.name || "").trim().split(" ")[0];
       $("[data-okt]", w).textContent = "Thank you" + (first ? ", " + first : "");
-      $("[data-okp]", w).textContent = "Your request is with our Dubai team." + (res === "preview" ? " (Preview: the form is not connected yet, so nothing was sent.)" : "");
+      $("[data-okp]", w).textContent = (d.interest === "Optima CRM" ? "A product specialist will call you within one working day to book your walkthrough." : "Your request is with our Dubai team.") + (res === "preview" ? " (Preview: the form is not connected yet, so nothing was sent.)" : "");
       $("[data-okwa]", w).href = wa(d);
       w.classList.remove("bad"); w.classList.add("ok"); $(".df-state.ok", w).focus();
-      form.reset(); setModule(""); showSub();
+      form.reset(); setModule(""); drawQ1(); showSub();
     };
     form.addEventListener("submit", e => { e.preventDefault(); submit(); });
     $("[data-retry]", w).addEventListener("click", () => { w.classList.remove("bad"); submit(); });
@@ -2449,8 +2504,6 @@ html.dw-open{overflow:hidden}
         const r = radios.find(x => x.value === interest);
         if (r) { r.checked = true; r.closest(".field").classList.remove("err"); }
         showSub();
-        const bz = BIZ[module];
-        if (bz) { const b = $(`input[name="business_type"][value="${bz}"]`, w); if (b) b.checked = true; }
         setModule(module || "");
       },
       focus() { const r = radios.find(x => x.checked); (r ? $('input[name="name"]', w) : radios[0]).focus(); }

@@ -36,6 +36,17 @@ The server (`server/server.js`) adds the Optima CRM user and the source, and sen
 `POST https://stage.optima-crm.io/v3/accounts/quick-lead?user=CRM_USER` while testing, and `https://app.optima-crm.io/...` once live (set by `CRM_URL`).
 The CRM user ID lives only on the server, so it never appears in the website's code.
 
+For real estate, the form asks the same five questions as our Facebook lead forms, so website leads are scored the same way:
+
+- **Question 1 and question 2** depend on the part of Optima CRM the visitor came from:
+  - from the Brokerage, Property Management or Developer part, they get that campaign's questions;
+  - anywhere else, they get the general questions, where question 2 depends on the answer to question 1 (an individual agent skips it).
+- **Your role, when they want to start, and company name** are the same for everyone.
+- **Name, email and phone** are asked on every form.
+
+Answers are sent exactly as worded in the Facebook forms. On the page, ranges read "10 to 50" instead of "10–50".
+Athleo and "Something else" keep the short form.
+
 What the server sends to Optima CRM:
 
 | API field | From the form |
@@ -43,9 +54,9 @@ What the server sends to Optima CRM:
 | `full_name`, `forename`, `surname` | Full name (first word as forename, the rest as surname) |
 | `email` | Work email |
 | `mobile` | Country code and phone, as digits (for example 971501234567). A leading 0 after the country code is dropped. |
-| `message` | What they want a demo of, plus company, team size, location and their message |
+| `message` | One line per answer, for example "Units you manage: 100–500", "Role: Owner / Director", "Start: This month", "Company: …", then their message |
 | `source` | `ov-website` |
-| `e_meta` | `source`, `form` (contact page or demo panel), `interest`, `module`, `business_type`, `company`, `team_size`, `location`, `page` |
+| `e_meta` | `source`, `form`, `interest`, `module`, `page`, and for real estate `lead_form` (general or the part they came from), `business`, `size_question`, `size`, `role`, `start`, `company` |
 
 The server also:
 

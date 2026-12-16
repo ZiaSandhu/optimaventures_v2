@@ -306,30 +306,83 @@
     }));
   }
 
-  /* demo form: one design, used on the Contact page and in the side panel */
-  const BIZ = { "Lead Management": "Lead management", "Brokerage Platform": "Brokerage", "Property Management": "Property management", "Developer Platform": "Developer" };
+  /* demo form: one design, used on the Contact page and in the side panel.
+     For real estate it asks the same questions as our Facebook lead forms, so every lead is scored the same way.
+     Question 1 and 2 depend on the part of Optima CRM the visitor came from; the general form is used otherwise */
+  const SIZE = {
+    agents: ["Number of agents?", ["Under 10", "10–50", "51–200", "200+"]],
+    units: ["Units you manage?", ["Under 100", "100–500", "500–2,000", "2,000+"]],
+    projects: ["Projects selling or building?", ["1–2", "3–5", "6–10", "More than 10"]],
+    team: ["Team handling leads?", ["Under 10", "10–50", "51–200", "200+"]]
+  };
+  const CRMQ = {
+    general: { q1: "Your business?", opts: ["Brokerage", "Property management", "Developer", "Individual agent", "Other business with many leads", "Something else"],
+      size: a => ({ "Brokerage": "agents", "Property management": "units", "Developer": "projects", "Other business with many leads": "team", "Something else": "team" })[a] },
+    "Property Management": { q1: "Which describes you?", opts: ["Property management company", "We manage our own buildings", "Facilities management company", "Brokerage with a leasing / PM team", "Something else"], size: () => "units" },
+    "Brokerage Platform": { q1: "Which describes you?", opts: ["Brokerage with agents", "Individual agent", "Developer with an in-house sales team", "Property management company", "Something else"], size: () => "agents" },
+    "Developer Platform": { q1: "Which describes you?", opts: ["Developer with active projects", "Preparing our first project", "Development management company", "Brokerage selling projects for developers", "Something else"], size: () => "projects" }
+  };
+  /* shown as "10 to 50"; sent exactly as the Facebook answer ("10–50") */
+  const say = v => v.replace(/(\d)–(\d)/g, "$1 to $2");
+  const esc = v => v.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+  const pills = (pre, name, label, opts) => `<p class="df-l" id="${pre}-${name}l">${label}</p><div class="pills" role="radiogroup" aria-labelledby="${pre}-${name}l">` +
+    opts.map(o => `<label><input type="radio" name="${name}" value="${esc(o)}" required><span>${esc(say(o))}</span></label>`).join("") + `</div><p class="err-t">Please choose one.</p>`;
   const initForm = w => {
     const form = $("form", w), sub = $("[data-sub]", w), asked = $("[data-asked]", w), modv = $("[data-modv]", w);
-    const radios = $$('input[name="interest"]', w);
+    const radios = $$('input[name="interest"]', w), q1 = $("[data-q1]", w), q2 = $("[data-q2]", w);
+    const pre = $('input[name="name"]', w).id.split("-")[0];
+    const co = $('input[name="company"]', w), tg = $(".more-tg", w), more = $(".more", w);
+    let plat = "general";
     const check = f => {
+      if (f.closest("[hidden]")) { f.classList.remove("err"); return true; }
       let ok;
       if (f.hasAttribute("data-radio")) ok = !!$("input[type=radio]:checked", f);
-      else { const el = $("input[required]", f); ok = !el || el.checkValidity(); }
+      else { const el = $("input[required]", f); ok = !el || (el.value.trim() !== "" && el.checkValidity()); }
       f.classList.toggle("err", !ok); return ok;
     };
-    const showSub = () => { const v = (radios.find(r => r.checked) || {}).value; sub.hidden = v !== "Optima CRM"; if (sub.hidden) $$('input[name="business_type"]', w).forEach(r => { r.checked = false; }); };
-    const setModule = m => { modv.value = m || ""; $("[data-mod]", w).textContent = m || ""; asked.hidden = !m; };
+    const drawQ2 = () => {
+      const a = ($('input[name="q1"]:checked', w) || {}).value, k = plat === "general" ? (a ? CRMQ.general.size(a) : null) : CRMQ[plat].size(), had = ($('input[name="q2"]:checked', w) || {}).value;
+      if (!k) { q2.hidden = true; q2.innerHTML = ""; q2.removeAttribute("data-k"); return; }
+      q2.hidden = false;
+      if (q2.dataset.k === k) return;
+      q2.dataset.k = k; q2.innerHTML = pills(pre, "q2", SIZE[k][0], SIZE[k][1]);
+      const keep = had && $$('input[name="q2"]', q2).find(x => x.value === had); if (keep) keep.checked = true;
+    };
+    const drawQ1 = () => {
+      q1.innerHTML = pills(pre, "q1", CRMQ[plat].q1, CRMQ[plat].opts); q1.classList.remove("err");
+      $$('input[name="q1"]', q1).forEach(r => r.addEventListener("change", () => { q1.classList.remove("err"); drawQ2(); }));
+      q2.removeAttribute("data-k"); drawQ2();
+    };
+    const showSub = () => {
+      const crm = (radios.find(r => r.checked) || {}).value === "Optima CRM";
+      sub.hidden = !crm;
+      /* real estate: the company name is one of the questions, and size is asked above, so the optional extras step aside */
+      co.required = crm; $("[data-coo]", w).hidden = crm; $("[data-col]", w).textContent = crm ? "Company name" : "Company";
+      if (!crm) co.closest(".field").classList.remove("err");
+      tg.hidden = crm; if (crm) { more.hidden = true; tg.setAttribute("aria-expanded", "false"); }
+    };
+    const setModule = m => {
+      modv.value = m || ""; $("[data-mod]", w).textContent = m || ""; asked.hidden = !m;
+      const p = CRMQ[m] ? m : "general";
+      if (p !== plat || !q1.innerHTML) { plat = p; drawQ1(); }
+    };
+    form.addEventListener("change", e => { const f = e.target.closest(".field"); if (f && f.classList.contains("err")) check(f); });
     $$(".field input", w).forEach(i => i.addEventListener("input", () => { const f = i.closest(".field"); if (f.classList.contains("err")) check(f); }));
     radios.forEach(r => r.addEventListener("change", () => { r.closest(".field").classList.remove("err"); showSub(); }));
     $("[data-modx]", w).addEventListener("click", () => setModule(""));
-    const tg = $(".more-tg", w), more = $(".more", w);
-    tg.addEventListener("click", () => { const o = more.hidden; more.hidden = !o; tg.setAttribute("aria-expanded", o); if (o) $("input", more).focus(); });
+    tg.addEventListener("click", () => { const o = more.hidden; more.hidden = !o; tg.setAttribute("aria-expanded", o); if (o) $("select", more).focus(); });
+    setModule("");
     const wa = d => "https://wa.me/971508750960?text=" + encodeURIComponent("Hello, I would like a demo of " + (d.interest && d.interest !== "General enquiry" ? d.interest : "your solutions") + (d.module ? " (" + d.module + ")" : "") + ". My name is " + (d.name || "") + ".");
     const submit = async () => {
       const bad = $$(".field", form).filter(f => !check(f));
       if (bad.length) { const el = $("input:not([type=hidden])", bad[0]); if (el) el.focus(); return; }
       const d = Object.fromEntries(new FormData(form).entries());
       const trap = d.website; delete d.website;
+      if (d.interest === "Optima CRM") {
+        d.platform = plat; d.business_q = CRMQ[plat].q1;
+        if (d.q2) d.size_q = SIZE[q2.dataset.k][0];
+        delete d.team_size; delete d.location;
+      } else ["q1", "q2", "role", "start"].forEach(k => delete d[k]);
       Object.keys(d).forEach(k => { if (d[k] === "") delete d[k]; });
       d.form = w.closest("dialog") ? "demo panel" : "contact page";
       const btn = $(".df-go", form); btn.disabled = true; btn.textContent = "Sending";
@@ -339,10 +392,10 @@
       if (res === "failed") { $("[data-badwa]", w).href = wa(d); w.classList.add("bad"); $(".df-state.bad", w).focus(); return; }
       const first = String(d.name || "").trim().split(" ")[0];
       $("[data-okt]", w).textContent = "Thank you" + (first ? ", " + first : "");
-      $("[data-okp]", w).textContent = "Your request is with our Dubai team." + (res === "preview" ? " (Preview: the form is not connected yet, so nothing was sent.)" : "");
+      $("[data-okp]", w).textContent = (d.interest === "Optima CRM" ? "A product specialist will call you within one working day to book your walkthrough." : "Your request is with our Dubai team.") + (res === "preview" ? " (Preview: the form is not connected yet, so nothing was sent.)" : "");
       $("[data-okwa]", w).href = wa(d);
       w.classList.remove("bad"); w.classList.add("ok"); $(".df-state.ok", w).focus();
-      form.reset(); setModule(""); showSub();
+      form.reset(); setModule(""); drawQ1(); showSub();
     };
     form.addEventListener("submit", e => { e.preventDefault(); submit(); });
     $("[data-retry]", w).addEventListener("click", () => { w.classList.remove("bad"); submit(); });
@@ -354,8 +407,6 @@
         const r = radios.find(x => x.value === interest);
         if (r) { r.checked = true; r.closest(".field").classList.remove("err"); }
         showSub();
-        const bz = BIZ[module];
-        if (bz) { const b = $(`input[name="business_type"][value="${bz}"]`, w); if (b) b.checked = true; }
         setModule(module || "");
       },
       focus() { const r = radios.find(x => x.checked); (r ? $('input[name="name"]', w) : radios[0]).focus(); }

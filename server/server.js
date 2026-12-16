@@ -67,13 +67,31 @@ const toLead = d => {
   if (email) lead.email = email;
   const m = mobileOf(d);
   if (m) lead.mobile = m.length <= 15 ? Number(m) : m;
-  const interest = clean(d.interest, 60), module = clean(d.module, 60), biz = clean(d.business_type, 60);
-  const want = interest === 'General enquiry' ? 'General enquiry'
-    : 'Demo of ' + (interest || 'our solutions') + (module ? ' (' + module + ')' : biz ? ' for ' + biz : '');
-  const company = clean(d.company, 160), size = clean(d.team_size, 40), loc = clean(d.location, 60), msg = cleanText(d.message);
-  lead.message = [want, company && 'Company: ' + company, size && 'Team size: ' + size, loc && 'Location: ' + loc, msg && 'Message: ' + msg]
-    .filter(Boolean).join('\n');
-  const meta = { source: CRM_SOURCE, form: clean(d.form, 40), interest, module, business_type: biz, company, team_size: size, location: loc, page: clean(d.page, 200) };
+  const interest = clean(d.interest, 60), module = clean(d.module, 60);
+  const company = clean(d.company, 160), msg = cleanText(d.message);
+  const lines = [];
+  const meta = { source: CRM_SOURCE, form: clean(d.form, 40), interest, module, page: clean(d.page, 200) };
+  if (interest === 'Optima CRM') {
+    /* the same five questions as our Facebook lead forms, so website leads are scored the same way */
+    const platform = clean(d.platform, 40) || 'general';
+    const business = clean(d.q1, 80), size = clean(d.q2, 40), sizeQ = clean(d.size_q, 60), role = clean(d.role, 40), start = clean(d.start, 40);
+    lines.push('Demo of Optima CRM' + (module ? ' (' + module + ')' : ''));
+    if (business) lines.push(clean(d.business_q, 60).replace(/\?$/, '') + ': ' + business);
+    if (size) lines.push((sizeQ || 'Size').replace(/\?$/, '') + ': ' + size);
+    if (role) lines.push('Role: ' + role);
+    if (start) lines.push('Start: ' + start);
+    if (company) lines.push('Company: ' + company);
+    Object.assign(meta, { lead_form: platform, business, size_question: sizeQ, size, role, start, company });
+  } else {
+    lines.push(interest === 'General enquiry' ? 'General enquiry' : 'Demo of ' + (interest || 'our solutions') + (module ? ' (' + module + ')' : ''));
+    const teamSize = clean(d.team_size, 40), loc = clean(d.location, 60);
+    if (company) lines.push('Company: ' + company);
+    if (teamSize) lines.push('Team size: ' + teamSize);
+    if (loc) lines.push('Location: ' + loc);
+    Object.assign(meta, { company, team_size: teamSize, location: loc });
+  }
+  if (msg) lines.push('Message: ' + msg);
+  lead.message = lines.join('\n');
   lead.e_meta = Object.fromEntries(Object.entries(meta).filter(([, v]) => v));
   return lead;
 };

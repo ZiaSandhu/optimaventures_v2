@@ -18,7 +18,12 @@
 .tile input:checked+.tile-in{border-color:var(--navy);background:var(--tint);box-shadow:inset 0 0 0 1px var(--navy)}
 .tile input:checked+.tile-in::after{content:"";position:absolute;right:14px;top:14px;width:6px;height:16px;background:var(--navy);transform:skewX(-17deg);border-radius:1px}
 .tile input:focus-visible+.tile-in{outline:3px solid #7FB0DA;outline-offset:2px}
-.df-sub{margin-top:16px}
+.df-sub{margin-top:18px;padding:16px;border-radius:10px;background:var(--tint)}
+.df-intro{font-size:14px;line-height:1.5;color:var(--text);margin-bottom:14px}
+.df-q+.df-q{margin-top:16px}
+.df-q .pills span{min-height:38px;font-size:13.5px}
+.df-q .err-t{margin-top:6px}
+.more-tg[hidden]{display:none}
 .pills{display:flex;flex-wrap:wrap;gap:8px}
 .pills label{position:relative;margin:0}
 .pills input{position:absolute;opacity:0;width:1px;height:1px}
@@ -44,6 +49,7 @@
 .err-t{display:none;font-size:13px;color:#B42318;margin-top:6px}
 .field.err input,.field.err .phone,.field.err .tile-in{border-color:#D92D20}
 .field.err .err-t{display:block}
+.field.err .pills span{border-color:#D92D20}
 .more-tg{display:inline-block;margin-top:18px;background:none;border:0;padding:0;font-weight:600;font-size:15px;color:var(--blue);cursor:pointer}
 .more-tg span{font-weight:400;color:var(--muted)}
 .more{margin-top:16px}
