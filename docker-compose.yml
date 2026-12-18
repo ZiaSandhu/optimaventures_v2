@@ -15,25 +15,7 @@ services:
       # reachable only from this server (for Nginx in front). Change the first number if 3107 is taken
       - "127.0.0.1:${WEB_PORT:-3107}:3107"
 
-  # The older Optima CRM product site designs (V1, V3): the same server with its own pages, its own source value in the CRM
-  # and its own allowed address. Nginx sends its domain to port 3108 (see server/nginx-optima-crm.conf.example)
-  crm-web:
-    build: .
-    image: optima-crm-web
-    container_name: optima-crm-web
-    restart: unless-stopped
-    env_file: server/.env
-    environment:
-      HOST: 0.0.0.0
-      PORT: 3107
-      # which version of the product site to serve: optima-crm-site/dist (V1) or optima-crm-site-v3/dist (V3).
-      # V4 is its own project now (optima-crm-website, port 3110). Once it is live, this service can be removed.
-      SITE_DIR: ${CRM_SITE_DIR:-optima-crm-site/dist}
-      CRM_SOURCE: ${CRM_SITE_SOURCE:-optima-crm-website}
-      ALLOWED_ORIGINS: ${CRM_SITE_ORIGINS:-https://me.optima-crm.com}
-    ports:
-      - "127.0.0.1:${CRM_WEB_PORT:-3108}:3107"
-
-  # Athleo is its own project now (athleo-website, port 3109). After pulling this change, run
+  # Athleo (athleo-website, port 3109) and Optima CRM V4 (optima-crm-website, port 3110) are their own projects now.
+  # The older containers athleo-web and optima-crm-web (port 3108) are gone from this file. After pulling, run
   #   docker compose up -d --build --remove-orphans
-  # once, so the old athleo-web container is stopped before the new one takes the port.
+  # once, so both old containers are stopped and Athleo can take port 3109.

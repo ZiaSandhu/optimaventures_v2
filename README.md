@@ -15,7 +15,6 @@ The pages are static. One small Node server (`server/`) receives the demo reques
 | `src/tools/gen_detail.py` | Writes the detailed sections of the Optima CRM and Athleo pages. |
 | `src/build.py` | Builds `dist/` and `preview/` from `src/`. |
 | `legal/legal.py` | The words of the Privacy Policy, Terms and 404 pages. The same file is in `optima-crm-website/src/` and `athleo-website/src/`; when you change one, copy it to the other two. |
-| `optima-crm-site/`, `optima-crm-site-v3/` | The older Optima CRM product site designs (V1 and V3), served by the `crm-web` container until V4 is live. |
 | `server/` | The small Node server: it serves `dist/` and sends demo requests to Optima CRM. The same `server.js` is in the other two projects. |
 | `Dockerfile`, `docker-compose.yml` | Run the site in a container on the server. |
 
@@ -28,7 +27,7 @@ Optima CRM V4 and Athleo are separate projects, each with its own git repository
 | `../optima-crm-website` | Optima CRM product site, V4 (me.optima-crm.com) | 3110 |
 | `../athleo-website` | Athleo product site (goathleo.com) | 3109 |
 
-This project keeps the company site (port 3107) and the older Optima CRM designs V1 and V3 (`crm-web`, port 3108).
+This project is the company site only (port 3107). The older Optima CRM designs (V1 to V3) and their `crm-web` container (port 3108) were removed on 18 Dec 2026; V4 replaces them.
 
 ## Build
 
