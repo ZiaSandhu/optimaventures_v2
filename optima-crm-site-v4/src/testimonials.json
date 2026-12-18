@@ -1,0 +1,27 @@
+[
+  {
+    "client": "beacon",
+    "name": "Maricar",
+    "role": "Admin, Beacon Capital Real Estate",
+    "quote": "Our agents follow up from their phones and I can see every deal in one pipeline. It finally feels like the system works for us, not the other way round."
+  },
+  {
+    "client": "alsayab",
+    "name": "Ola R Abbas",
+    "role": "Senior Real Estate Executive, Al Sayab Real Estate",
+    "quote": "The OptimaVentures team set everything up for us, from listings to users, and trained the whole office. We were working in the system almost straight away.",
+    "video": true
+  },
+  {
+    "client": "royal",
+    "name": "Rogier van den Brand",
+    "role": "CEO, Royal Estates",
+    "quote": "Optima CRM completely changed how we manage our leads. Earlier, we were losing nearly 30% of them due to missed follow-ups. With Optima CRM, every lead is now captured and tracked properly. The automation saves our team many hours of manual work, and within six months, we saw a 40% increase in revenue. It has had a real and measurable impact on our business."
+  },
+  {
+    "client": "ibiza",
+    "name": "Frank Driessens",
+    "role": "CEO, Ibiza Estates Development",
+    "quote": "Before Optima CRM, keeping our property listings updated across different portals was a real challenge. Our team spent hours fixing errors, and sometimes clients lost trust because the information wasn’t always accurate. After using Optima CRM, everything changed. Our listings now update automatically on all portals from one place. The data is always correct, our agents save time, and they can focus on clients instead of manual work."
+  }
+]

@@ -1,0 +1,94 @@
+<style>
+/* ---------- Optima CRM product site: what the company site does not have ---------- */
+
+/* header: the Optima CRM badge and name; six links fit down to 1240px, below that the menu button opens them */
+.crm-logo{display:inline-flex;align-items:center;gap:10px;flex:none}
+.hd .crm-logo img{width:38px;height:38px}
+.crm-logo span{font-family:var(--disp);font-size:21px;line-height:1;letter-spacing:-.01em;color:var(--ink);white-space:nowrap}
+.nav a{white-space:nowrap}
+.hd-wa svg{flex:none}
+@media(max-width:1500px){.hd-wa{display:none}}
+@media(max-width:1240px) and (min-width:900px){.nav{display:none}.menu{display:block;margin-inline-start:0}.hd .btn{margin-inline-start:auto}}
+
+/* footer brand: the Optima CRM badge keeps its colours on the blue footer */
+.ft-logo.crm-logo img{filter:none;width:42px;height:42px}
+.ft-logo.crm-logo span{color:#fff;font-size:23px}
+.ft-about a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+
+/* the four parts as cards: the whole card opens the part's page */
+.pc-g{list-style:none;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:var(--gap);margin-top:var(--head)}
+.pc{display:flex;flex-direction:column;height:100%;border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden;box-shadow:0 20px 40px -34px rgba(11,26,58,.45);transition:border-color .2s,box-shadow .25s,transform .25s var(--e)}
+.pc:hover{border-color:var(--blue);box-shadow:0 26px 46px -30px rgba(11,26,58,.55);transform:translateY(-3px)}
+.pc:focus-visible{outline:3px solid rgba(16,105,169,.45);outline-offset:3px}
+.pc-pic{display:block;aspect-ratio:16/9;overflow:hidden;background:var(--tint);border-bottom:1px solid var(--line)}
+.pc-pic img{display:block;width:100%;height:100%;object-fit:cover;object-position:0 0;transition:transform .6s var(--e)}
+.pc:hover .pc-pic img{transform:scale(1.03)}
+.pc-t{display:flex;flex-direction:column;align-items:flex-start;flex:1;padding:20px 22px 22px}
+.pc-k{padding:4px 10px;border-radius:999px;background:var(--navy);color:#fff;font-size:13px;font-weight:600}
+.pc-n{margin-top:14px;font-family:var(--disp);font-weight:400;font-size:clamp(20px,1.7vw,24px);line-height:1.15;color:var(--ink)}
+.pc-h{margin-top:8px;font-size:16px;line-height:1.5;color:var(--text)}
+.pc .chips{margin-top:16px;gap:6px}
+.pc .chips li{font-size:13px;padding:6px 10px}
+.pc-go{display:inline-flex;align-items:center;gap:8px;margin-top:auto;padding-top:20px;font-weight:600;color:var(--blue)}
+.pc-go::after{content:"";width:8px;height:8px;border-top:2px solid currentColor;border-right:2px solid currentColor;transform:rotate(45deg);transition:transform .25s var(--e)}
+.pc:hover .pc-go::after{transform:translateX(3px) rotate(45deg)}
+@media(max-width:1180px){.pc-g[style*="--n:4"]{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:899px){.pc-g{grid-template-columns:minmax(0,1fr)!important}}
+@media(max-width:899px) and (min-width:600px){.pc-g{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+.pcs-o{background:var(--tint)}
+.crm-clients{padding-bottom:0}
+.ms-ih .lead .go{margin-inline-start:6px}
+
+/* hero of each part: the part's own screen on the blue stage, its phone where the home page has one */
+.crm.pg-lm .w1,.crm.pg-bp .w1,.crm.pg-pm .w1{left:18%;top:27%;width:70%}
+.crm.pg-bp .f1{left:71%;top:33%;width:20%}
+.crm.one .w1{left:16%;top:25%;width:76%}
+.aph{position:absolute;filter:drop-shadow(0 2.2cqw 2.6cqw rgba(0,12,40,.45))}
+.aph img{display:block;width:100%;height:auto}
+.crm.pg-pm .aph.a1,.crm.pg-lm .aph.a1{left:70%;top:25%;width:21%}
+.crm.apps .a1{left:27%;top:22%;width:20%}
+.crm.apps .a2{left:47%;top:13%;width:23%;z-index:2}
+.crm.apps .a3{left:70%;top:22%;width:20%}
+@media(max-width:899px){
+  .crm.pg-lm .w1,.crm.pg-bp .w1,.crm.pg-pm .w1{left:22%;top:18%;width:72%}
+  .crm.pg-bp .f1{left:70%;top:26%;width:25%}
+  .crm.pg-pm .aph.a1,.crm.pg-lm .aph.a1{left:70%;top:20%;width:26%}
+  .crm.one .w1{left:18%;top:20%;width:78%}
+  .crm.apps .a1{left:14%;top:16%;width:27%}
+  .crm.apps .a2{left:40%;top:8%;width:30%}
+  .crm.apps .a3{left:69%;top:16%;width:27%}
+}
+
+/* part pages: how the work moves, then the screen and what is included */
+.pg-how .fl{margin-top:var(--head)}
+.pg-inc{background:var(--tint)}
+.pg-inc .ft-fig{margin-top:var(--head)}
+.pg-inc .ft-inc{margin-top:clamp(36px,4vw,56px)}
+@media(min-width:1101px){.pg-inc .ft-inc ul{grid-template-columns:repeat(var(--c),minmax(0,1fr))}}
+.pg-sync .sol-fig{margin-top:var(--head)}
+.pg-sync .sol-pic{overflow:hidden}
+@media(min-width:900px){.app-g.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pg-apps{background:var(--tint)}
+
+/* mobile apps page: one app at a time, its words beside its screens */
+.ar-g{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,80px);align-items:center}
+.ar.r .ar-t{order:2}
+.ar .h2{margin-top:10px;max-width:16ch}
+.ar .app-l{margin-top:24px}
+.ar .btns,.pr .btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.ar:nth-of-type(even){background:var(--tint)}
+@media(max-width:899px){.ar-g{grid-template-columns:minmax(0,1fr)}.ar.r .ar-t{order:0}}
+
+/* pricing: how the quote is worked out, with no made up prices */
+.pr{background:var(--tint)}
+.pr-g{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(32px,5vw,80px);align-items:start}
+.pr .h2{margin-top:10px;max-width:18ch}
+.pr .lead{margin-top:16px;max-width:46ch}
+.pr-l{list-style:none;display:grid;gap:14px}
+.pr-l li{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:16px;align-items:start;padding:20px 22px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.pr-l .ico{grid-row:span 2;display:grid;place-items:center;width:44px;height:44px;border-radius:10px;background:var(--tint);color:var(--blue)}
+.pr-l .ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pr-l b{font-size:17px;line-height:1.35;color:var(--ink)}
+.pr-l p{margin-top:4px;font-size:15px;line-height:1.5;color:var(--text)}
+@media(max-width:899px){.pr-g{grid-template-columns:minmax(0,1fr)}}
+</style>

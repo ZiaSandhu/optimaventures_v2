@@ -32,7 +32,7 @@
   </div>
   <div class="hp-f" aria-hidden="true"><label for="{p}-web">Website</label><input id="{p}-web" name="website" tabindex="-1" autocomplete="off"></div>
   <button class="btn navy df-go" type="submit">Book my demo</button>
-  <p class="df-fine">We only use these details to arrange your demo. <a href="https://me.optima-crm.com/en/privacy" target="_blank" rel="noopener">Privacy policy</a></p>
+  <p class="df-fine">We only use these details to arrange your demo. <a href="#privacy-policy">Privacy policy</a></p>
 </form>
 <div class="df-state ok" tabindex="-1">
   <span class="ok-mk" aria-hidden="true"></span>

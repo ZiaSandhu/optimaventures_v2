@@ -3,3 +3,9 @@ server/.env
 src
 preview
 *.md
+optima-crm-site/src
+optima-crm-site/preview
+optima-crm-site-v2
+optima-crm-site-v3/src
+optima-crm-site-v3/preview
+legal

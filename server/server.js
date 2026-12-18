@@ -1,5 +1,7 @@
 /*
-  OptimaVentures website server.
+  Website server for optimaventures.ae, the Optima CRM site and the Athleo site.
+  The same file is in each project's server/ folder (optimaventures_v2, optima-crm-website, athleo-website):
+  when you change one, copy it to the other two.
 
   - POST /api/lead takes a demo request from the website's forms and sends it to Optima CRM as a Quick Lead.
     The Optima CRM user ID is read from the environment (or server/.env) and never reaches the browser.
@@ -14,6 +16,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const zlib = require('zlib');
 
 /* settings: from server/.env if it exists, then from the environment */
 const envFile = path.join(__dirname, '.env');
@@ -28,10 +31,11 @@ const HOST = process.env.HOST || '127.0.0.1';
 /* testing: leads go to the staging CRM. For launch set CRM_URL=https://app.optima-crm.io/v3/accounts/quick-lead in server/.env */
 const CRM_URL = process.env.CRM_URL || 'https://stage.optima-crm.io/v3/accounts/quick-lead';
 const CRM_USER = process.env.CRM_USER || '';
-const CRM_SOURCE = 'ov-website';
+/* each site's docker-compose.yml sets SITE_DIR, CRM_SOURCE and ALLOWED_ORIGINS for its own pages; these are the company site's defaults */
+const CRM_SOURCE = process.env.CRM_SOURCE || 'ov-website';
 const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || 'https://optimaventures.ae,https://www.optimaventures.ae')
   .split(',').map(s => s.trim()).filter(Boolean);
-const ROOT = path.resolve(__dirname, '..', 'dist');
+const ROOT = path.resolve(__dirname, '..', process.env.SITE_DIR || 'dist');
 
 if (!CRM_USER) console.warn('CRM_USER is not set: demo requests will be refused until it is.');
 
@@ -144,18 +148,59 @@ const handleLead = async (req, res) => {
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json',
   '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.ico': 'image/x-icon',
   '.woff': 'font/woff', '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain; charset=utf-8', '.mp4': 'video/mp4' };
+// text files are sent compressed (gzip) when the browser accepts it: smaller pages load faster, which search engines reward
+const ZIP = new Set(['.html', '.css', '.js', '.json', '.svg', '.xml', '.txt']);
+const zipped = new Map();   // compressed copies, kept in memory until the file changes
+const gzipOf = (f, mtime) => {
+  const key = f + ':' + mtime;
+  if (!zipped.has(key)) zipped.set(key, zlib.gzipSync(fs.readFileSync(f), { level: 9 }));
+  return zipped.get(key);
+};
+// addresses of the old me.optima-crm.com site that search engines know: each moves to the nearest new page
+const OLD = { '/en': '/', '/en/about': '/', '/en/faq': '/', '/en/real-estate-software': '/',
+  '/en/privacy': '/privacy-policy/', '/en/terms': '/terms/', '/en/terms.html': '/terms/' };
 const serveFile = (req, res) => {
+  // one address per site: www.example.com moves to example.com, so search engines see one site, not two
+  const host = String(req.headers.host || '').toLowerCase();
+  if (host.startsWith('www.') && ALLOWED_ORIGINS.includes('https://' + host.slice(4))) { res.writeHead(301, { Location: 'https://' + host.slice(4) + req.url }); return res.end(); }
   let p;
   try { p = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch (e) { res.writeHead(400); return res.end(); }
   let f = path.normalize(path.join(ROOT, p));
   if (!f.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
+  let moved = OLD[p.length > 1 ? p.replace(/\/$/, '') : p];
+  if (!moved && p.startsWith('/en/') && !fs.existsSync(f)) moved = '/';
+  if (moved && fs.existsSync(path.join(ROOT, moved, 'index.html'))) { res.writeHead(301, { Location: moved }); return res.end(); }
   if (fs.existsSync(f) && fs.statSync(f).isDirectory()) {
     if (!p.endsWith('/')) { res.writeHead(301, { Location: p + '/' }); return res.end(); }
     f = path.join(f, 'index.html');
   }
-  if (!fs.existsSync(f)) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Not found'); }
-  const ext = path.extname(f).toLowerCase();
-  res.writeHead(200, { 'Content-Type': TYPES[ext] || 'application/octet-stream', 'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=604800' });
+  if (!fs.existsSync(f)) {
+    // our own page not found, with links back into the site; plain text if the build has none
+    const nf = path.join(ROOT, '404.html');
+    if (fs.existsSync(nf) && req.method !== 'HEAD') { res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' }); return fs.createReadStream(nf).pipe(res); }
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Not found');
+  }
+  const ext = path.extname(f).toLowerCase(), st = fs.statSync(f), size = st.size;
+  const head = { 'Content-Type': TYPES[ext] || 'application/octet-stream', 'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=604800', 'Accept-Ranges': 'bytes' };
+  if (ZIP.has(ext)) {
+    head.Vary = 'Accept-Encoding';
+    if (/\bgzip\b/.test(req.headers['accept-encoding'] || '') && !req.headers.range) {
+      const body = gzipOf(f, st.mtimeMs);
+      res.writeHead(200, { ...head, 'Content-Encoding': 'gzip', 'Content-Length': body.length });
+      return res.end(req.method === 'HEAD' ? undefined : body);
+    }
+  }
+  // part of a file on request: iPhones only play a video when the server can send it in parts
+  const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+  if (m && (m[1] || m[2])) {
+    let start = m[1] ? Number(m[1]) : Math.max(0, size - Number(m[2]));
+    let end = m[1] && m[2] ? Math.min(Number(m[2]), size - 1) : size - 1;
+    if (start > end || start >= size) { res.writeHead(416, { 'Content-Range': `bytes */${size}` }); return res.end(); }
+    res.writeHead(206, { ...head, 'Content-Range': `bytes ${start}-${end}/${size}`, 'Content-Length': end - start + 1 });
+    if (req.method === 'HEAD') return res.end();
+    return fs.createReadStream(f, { start, end }).pipe(res);
+  }
+  res.writeHead(200, { ...head, 'Content-Length': size });
   if (req.method === 'HEAD') return res.end();
   fs.createReadStream(f).pipe(res);
 };

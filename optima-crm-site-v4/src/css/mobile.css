@@ -1,0 +1,24 @@
+/* ---------- phones: so every page reads and taps well on a phone ---------- */
+/* Loaded last, so these win over the page styles. */
+
+/* 12px is the smallest text anywhere: the labels on the small cards and the "Asks first" tag */
+.pc em,.pin em{font-size:12px}
+.ai-c small em{font-size:12px}
+
+/* the open menu fills the screen under the header, and the page behind it stays still */
+.mnav.open{height:calc(100dvh - var(--hd));overflow-y:auto;overscroll-behavior:contain}
+html.menu-open{overflow:hidden}
+
+@media(max-width:900px),(pointer:coarse){
+  /* links that stand on their own get a finger sized target, without moving the layout */
+  .go{padding-block:10px;margin-block:-10px}
+  .ft-low nav a,.ft-low nav button{padding-block:11px;margin-block:-11px}
+  .ft ul a{display:inline-block;padding-block:4px}
+  .logo{min-height:44px}
+}
+
+@media(max-width:600px){
+  /* client quotes: the company logo goes under the name, so the name and title keep the full width */
+  .tq figcaption{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14px;row-gap:14px;align-items:center}
+  .tq figcaption img{grid-column:1/-1;justify-self:start;height:24px;width:auto;max-width:100%}
+}

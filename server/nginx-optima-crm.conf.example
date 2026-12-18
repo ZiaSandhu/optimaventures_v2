@@ -1,0 +1,19 @@
+# Nginx in front of the Optima CRM product site container (crm-web in docker-compose.yml).
+# Point the domain's DNS at this server first. Then save as /etc/nginx/sites-available/optima-crm,
+# link it into sites-enabled, and run: sudo nginx -t && sudo systemctl reload nginx
+# For HTTPS afterwards: sudo certbot --nginx -d me.optima-crm.com
+# If the site goes live on another domain, change server_name here, SITE_DOMAIN when building,
+# and CRM_SITE_ORIGINS for docker compose.
+server {
+    listen 80;
+    server_name me.optima-crm.com;
+
+    client_max_body_size 32k;
+
+    location / {
+        proxy_pass http://127.0.0.1:3108;   # the crm-web port published in docker-compose.yml
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}

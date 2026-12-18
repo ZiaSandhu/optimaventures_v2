@@ -1,6 +1,6 @@
 # OptimaVentures website
 
-The company website for OptimaVentures (optimaventures.ae): home, About, Optima CRM, Athleo and Contact.
+The company website for OptimaVentures (optimaventures.ae): home, About, Optima CRM, Athleo, Contact, Privacy Policy and Terms.
 The pages are static. One small Node server (`server/`) receives the demo requests and passes them to Optima CRM.
 
 ## What is in this repo
@@ -14,8 +14,21 @@ The pages are static. One small Node server (`server/`) receives the demo reques
 | `src/logos/`, `src/testimonials.json` | Client logos and the two approved client quotes. |
 | `src/tools/gen_detail.py` | Writes the detailed sections of the Optima CRM and Athleo pages. |
 | `src/build.py` | Builds `dist/` and `preview/` from `src/`. |
-| `server/` | The small Node server: it serves `dist/` and sends demo requests to Optima CRM. |
+| `legal/legal.py` | The words of the Privacy Policy, Terms and 404 pages. The same file is in `optima-crm-website/src/` and `athleo-website/src/`; when you change one, copy it to the other two. |
+| `optima-crm-site/`, `optima-crm-site-v3/` | The older Optima CRM product site designs (V1 and V3), served by the `crm-web` container until V4 is live. |
+| `server/` | The small Node server: it serves `dist/` and sends demo requests to Optima CRM. The same `server.js` is in the other two projects. |
 | `Dockerfile`, `docker-compose.yml` | Run the site in a container on the server. |
+
+## The other two websites
+
+Optima CRM V4 and Athleo are separate projects, each with its own git repository and Docker setup. They sit next to this folder:
+
+| Folder | Site | Container port |
+|---|---|---|
+| `../optima-crm-website` | Optima CRM product site, V4 (me.optima-crm.com) | 3110 |
+| `../athleo-website` | Athleo product site (goathleo.com) | 3109 |
+
+This project keeps the company site (port 3107) and the older Optima CRM designs V1 and V3 (`crm-web`, port 3108).
 
 ## Build
 
@@ -92,3 +105,19 @@ Day to day:
 - At launch, set `CRM_URL=https://app.optima-crm.io/v3/accounts/quick-lead` in `server/.env` and restart the server.
 - Confirm the domain `optimaventures.ae` (used in `src/build.py` for links, the sitemap and share images).
 - Optional: analytics, tour videos in `dist/videos/`, and App Store and Google Play links.
+
+## Search engines
+
+What the build and the server already do:
+- Every page has its own title, description, canonical address, social preview (Open Graph and Twitter) and structured data (organisation, website and product, plus the questions on pages that have them). The page not found is marked noindex.
+- `sitemap.xml` lists every page with the date it last changed. `src/lastmod.json` remembers those dates, so a page's date only moves when that page changes: commit it with the site.
+- `robots.txt` lets every search engine in and points to the sitemap.
+- Every photo carries its width and height, and has alt text or is marked as decoration.
+- The server sends pages, styles and scripts compressed, sends `www.optimaventures.ae` to `optimaventures.ae` with a permanent redirect, and adds the missing slash to page addresses.
+
+Once the site is live:
+1. Add it to Google Search Console and verify it. The simplest way is a Domain property, verified with a DNS record at your domain provider.
+2. In Search Console, submit `https://optimaventures.ae/sitemap.xml`.
+3. In Bing Webmaster Tools, import the site from Search Console.
+
+Files that must sit at the site's root as they are (a Google or Bing verification file) go in `src/root/`. The build copies them into `dist/`.

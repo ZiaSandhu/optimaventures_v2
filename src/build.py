@@ -5,6 +5,9 @@
 import re, glob, os, json, shutil, html, hashlib
 
 os.chdir(os.path.dirname(os.path.abspath(__file__)))  # run from anywhere
+import sys as _sys
+_sys.path.insert(0, os.path.join('..', 'legal'))
+import legal as LG  # privacy, terms, account deletion and page not found, shared by the three sites
 DOMAIN = 'https://optimaventures.ae'
 # where the live site sends demo requests: our own server (server/server.js), which holds the Optima CRM details
 LEAD_URL = '/api/lead'
@@ -26,12 +29,23 @@ PAGES = {
     'contact': dict(path='contact/', part='50_contact', name='Contact',
         t='Book a Demo | OptimaVentures, Dubai Silicon Oasis',
         d='Book a demo of Optima CRM or Athleo with our team in Dubai Silicon Oasis. Message +971 50 875 0960 on WhatsApp or email info@optimaventures.ae.'),
+    'privacy-policy': dict(path='privacy-policy/', part='45_privacy', name='Privacy Policy', og='home', doc=LG.company_privacy,
+        t='Privacy Policy | OptimaVentures',
+        d='How OptimaVentures uses the details you share through optimaventures.ae, by email or on WhatsApp. No cookies, no tracking, and we never sell your data.'),
+    'terms': dict(path='terms/', part='46_terms', name='Terms and Conditions', og='home', doc=LG.company_terms,
+        t='Terms and Conditions | OptimaVentures',
+        d='The terms for using optimaventures.ae, the website of OptimaVentures in Dubai Silicon Oasis. Optima CRM and Athleo have their own terms.'),
 }
 for k, p in PAGES.items():
     assert len(p['t']) <= 60 and len(p['d']) <= 158, (k, len(p['t']), len(p['d']))
 
 # ---------- parts ----------
 parts = {os.path.basename(p)[:-5]: open(p).read() for p in sorted(glob.glob('parts/*.html'))}
+for _k, _p in PAGES.items():
+    if _p.get('doc'):
+        parts[_p['part']] = '<!-- ================= %s ================= -->\n<div class="view" data-view="%s" id="%s-page" hidden>\n%s\n</div>\n' % (_k.upper(), _k, _k, LG.render(_p['doc'](), 'mk'))
+_first = min(p['part'] for p in PAGES.values() if p.get('doc'))
+parts[_first] = '<style>\n:root{--lg-a:var(--blue);--lg-t:var(--tint)}\n%s\n</style>\n' % LG.CSS + parts[_first]
 good = open('parts/wa-symbol.svg').read().strip()  # the WhatsApp icon, kept in one place
 tpl = open('parts/form.tpl').read()
 
@@ -155,7 +169,7 @@ def ld(k, body):
     if k != 'home': crumbs.append({'@type': 'ListItem', 'position': 2, 'name': PAGES[k]['name'], 'item': page_url(k)})
     g.append({'@type': 'WebPage', '@id': page_url(k) + '#page', 'url': page_url(k), 'name': PAGES[k]['t'], 'description': PAGES[k]['d'],
               'isPartOf': {'@id': DOMAIN + '/#website'}, 'about': {'@id': DOMAIN + '/#org'}, 'inLanguage': 'en',
-              'primaryImageOfPage': DOMAIN + '/assets/og/%s.jpg' % k,
+              'primaryImageOfPage': DOMAIN + '/assets/og/%s.jpg' % PAGES[k].get('og', k),
               'breadcrumb': {'@type': 'BreadcrumbList', 'itemListElement': crumbs}})
     if k in APPS: g.append(APPS[k])
     qa = re.findall(r'<details><summary>(.*?)</summary><p>(.*?)</p></details>', body, re.S)
@@ -185,7 +199,7 @@ for k, p in PAGES.items():
     h = re.sub(r'<meta name="claude:search"[^>]*>\n', '', h)
     h = h.replace('<title>%s</title>' % html.escape(PAGES['home']['t']), '<title>%s</title>' % html.escape(p['t']))
     h = re.sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="%s">' % html.escape(p['d']), h)
-    url, img = page_url(k), DOMAIN + '/assets/og/%s.jpg' % k
+    url, img = page_url(k), DOMAIN + '/assets/og/%s.jpg' % p.get('og', k)
     extra = (
         '<link rel="canonical" href="%s">\n' % url +
         '<meta property="og:type" content="website">\n<meta property="og:site_name" content="OptimaVentures">\n<meta property="og:locale" content="en_AE">\n' +
@@ -210,13 +224,46 @@ for k, p in PAGES.items():
     open(d + 'index.html', 'w').write(doc)
     pages_written.append(d + 'index.html')
 
+# page not found: served by our server, with status 404, for any address that does not exist
+h = take_styles(parts['00_head']); styles.clear()
+h = re.sub(r'<meta name="claude:search"[^>]*>\n', '', h)
+h = h.replace('<title>%s</title>' % html.escape(PAGES['home']['t']), '<title>Page not found | OptimaVentures</title>')
+h = h.replace('<script>document.documentElement', '<meta name="robots" content="noindex">\n<link rel="stylesheet" href="/assets/site.css?v=%s">\n' % VER['css'] + '<script>document.documentElement')
+h = h.replace('<body>', '<body data-page="404">')
+t = take_styles(tail); styles.clear()
+nf_view = '<div class="view" data-view="404" id="nf-page">\n%s\n</div>\n' % LG.render(LG.not_found([('Home', '#home'), ('Optima CRM', '#optima-crm'), ('Athleo', '#athleo'), ('About us', '#about'), ('Contact', '#contact'), ('Privacy Policy', '#privacy-policy')]), 'mk')
+open(OUT + '/404.html', 'w').write(links(h + nf_view + t + '<script src="/assets/site.js?v=%s"></script>\n</body>\n</html>\n' % VER['js'], '404', '/'))
+
 # sitemap, robots
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+# sitemap dates: a page's date moves only when the page itself changes. src/lastmod.json keeps each page's
+# fingerprint and date; commit it with the site. The ?v= asset numbers are left out of the fingerprint.
+def page_dates(keys, file_of):
+    import hashlib, datetime
+    rec_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'lastmod.json')
+    rec = json.load(open(rec_file)) if os.path.exists(rec_file) else {}
+    today = datetime.date.today().isoformat()
+    out = {}
+    for k in keys:
+        fp = hashlib.sha256(re.sub(r'\?v=[0-9a-f]+', '', open(file_of(k)).read()).encode()).hexdigest()[:16]
+        old = rec.get(k) or {}
+        out[k] = old['date'] if old.get('hash') == fp else today
+        rec[k] = {'hash': fp, 'date': out[k]}
+    with open(rec_file, 'w') as f: json.dump(rec, f, indent=1, sort_keys=True); f.write('\n')
+    return out
+
+DATES = page_dates(list(PAGES), lambda k: OUT + '/' + PAGES[k]['path'] + 'index.html')
 for k in PAGES:
-    sm += '  <url><loc>%s</loc><lastmod>%s</lastmod></url>\n' % (page_url(k), TODAY)
+    sm += '  <url><loc>%s</loc><lastmod>%s</lastmod></url>\n' % (page_url(k), DATES[k])
 sm += '</urlset>\n'
 open(OUT + '/sitemap.xml', 'w').write(sm)
 open(OUT + '/robots.txt', 'w').write('User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n' % DOMAIN)
+
+# files that must sit at the site's root exactly as they are, such as the Google Search Console or Bing verification file: put them in src/root/
+_root = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'root')
+if os.path.isdir(_root):
+    for _f in os.listdir(_root):
+        if os.path.isfile(os.path.join(_root, _f)) and not _f.startswith(('.', 'README')): shutil.copy(os.path.join(_root, _f), os.path.join(OUT, _f))
 
 # copy only the assets the site uses
 used = set()

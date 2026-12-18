@@ -1,0 +1,47 @@
+{
+  "lead-management": {
+    "Portal leads": "app-agent-inquiries.webp",
+    "Facebook and Instagram lead ads": "crm-leads-hd.webp",
+    "WhatsApp and website forms": "app-agent-inquiry.webp",
+    "Account pipeline": "crm-pipeline-hd.webp",
+    "Why leads were lost": "crm-pipeline-hd.webp",
+    "Follow up reminders": "shots/lm-tasks.webp",
+    "Contact rate by agent": "shots/lm-dashboard.webp",
+    "Campaigns": "shots/bp-campaigns.webp",
+    "Tasks and meetings": "shots/bp-calendar.webp"
+  },
+  "brokerage-platform": {
+    "One listing hub": "crm-listings-hd.webp",
+    "Portal publishing": "crm-listings-hd.webp",
+    "Status on every portal": "crm-listings-hd.webp",
+    "Leads by portal": "shots/bp-dashboard.webp",
+    "Deal pipeline": "shots/bp-deals.webp",
+    "Finance": "shots/bp-invoices.webp",
+    "Commission tracking": "shots/bp-commissions.webp",
+    "Agent activity": "shots/bp-dashboard.webp",
+    "Campaigns": "shots/bp-campaigns.webp",
+    "Calendar and tasks": "shots/bp-calendar.webp"
+  },
+  "property-management": {
+    "Project Inventory": "shots/pm-occupancy.webp",
+    "Tenancy contracts": "crm-contracts-hd.webp",
+    "Approvals": "crm-contracts-hd.webp",
+    "Post dated cheques": "app-tenant-payments.webp",
+    "Rent collection": "shots/pm-collections.webp",
+    "Maintenance and cleaning": "shots/pm-maintenance.webp",
+    "Owner app": "app-owner-home.webp",
+    "Tenant app": "app-tenant-home.webp",
+    "Renewals": "shots/pm-renewals.webp",
+    "Lease quotations": "shots/pm-quotations.webp",
+    "Management agreements": "shots/pm-agreements.webp"
+  },
+  "developer-platform": {
+    "Unit inventory": "crm-inventory-hd.webp",
+    "Sales offers": "shots/dev-offers.webp",
+    "Reservations": "shots/dev-reservations.webp",
+    "Payment plans": "shots/dev-payplan.webp",
+    "Collections": "shots/dev-collections.webp",
+    "Approvals": "shots/dev-approvals.webp",
+    "Broker commissions": "shots/dev-commissions.webp"
+  }
+}

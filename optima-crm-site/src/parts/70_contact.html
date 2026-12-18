@@ -1,0 +1,340 @@
+<!-- ================= CONTACT ================= -->
+<div class="view" data-view="contact" id="contact-page" hidden>
+<style>
+/* the demo form: shared by the Contact page and the side panel */
+.df-l{font-size:15px;font-weight:600;margin-bottom:10px}
+.df-l span{font-weight:400;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{position:relative;cursor:pointer}
+.tile input{position:absolute;opacity:0;width:1px;height:1px}
+.tile-in{display:flex;flex-direction:column;gap:10px;height:100%;padding:16px;border:1.5px solid #C9D6E5;border-radius:8px;background:#fff;transition:border-color .15s,background-color .15s,box-shadow .15s}
+.tile-in img{width:34px;height:34px;object-fit:contain}
+.tile-in b{display:block;font-size:16px;font-weight:700;line-height:1.25}
+.tile-in small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.tile-mk{position:relative;width:34px;height:34px;flex:none}
+.tile-mk::before{content:"";position:absolute;left:2px;top:4px;width:9px;height:9px;border-radius:50%;background:var(--slate)}
+.tile-mk::after{content:"";position:absolute;left:15px;top:2px;width:8px;height:30px;background:var(--blade);transform:skewX(-17deg);border-radius:1px}
+.tile:hover .tile-in{border-color:#8EA3BC}
+.tile input:checked+.tile-in{border-color:var(--navy);background:var(--tint);box-shadow:inset 0 0 0 1px var(--navy)}
+.tile input:checked+.tile-in::after{content:"";position:absolute;right:14px;top:14px;width:6px;height:16px;background:var(--navy);transform:skewX(-17deg);border-radius:1px}
+.tile input:focus-visible+.tile-in{outline:3px solid #7FB0DA;outline-offset:2px}
+.df-sub{margin-top:18px;padding:16px;border-radius:10px;background:var(--tint)}
+.df-intro{font-size:14px;line-height:1.5;color:var(--text);margin-bottom:14px}
+.df-q+.df-q{margin-top:16px}
+.df-q .pills span{min-height:38px;font-size:13.5px}
+.df-q .err-t{margin-top:6px}
+.more-tg[hidden]{display:none}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pills label{position:relative;margin:0}
+.pills input{position:absolute;opacity:0;width:1px;height:1px}
+.pills span{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid #C9D6E5;border-radius:999px;font-size:14px;font-weight:500;cursor:pointer;background:#fff}
+.pills input:checked+span{background:var(--navy);border-color:var(--navy);color:#fff}
+.pills input:focus-visible+span{outline:3px solid #7FB0DA;outline-offset:2px}
+.asked{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px;color:var(--muted)}
+.asked b{color:var(--ink)}
+.asked button{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:16px;line-height:1}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid2 .full{grid-column:1/-1}
+.df .grid2{margin-top:22px}
+.df .field>label,.df .more label{display:block;font-size:14px;font-weight:600;margin-bottom:7px}
+.df input:not([type=radio]),.df select,.df textarea{width:100%;min-height:50px;font:400 16px/1.4 "DM Sans",system-ui,sans-serif;color:var(--ink);background:#fff;border:1px solid #C5D0DD;border-radius:6px;padding:12px 14px;transition:border-color .15s,box-shadow .15s}
+.df input:focus,.df select:focus,.df textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(16,105,169,.15)}
+.df textarea{min-height:96px;resize:vertical}
+.df .opt{font-weight:400;color:var(--muted)}
+.df .phone{display:flex;border:1px solid #C5D0DD;border-radius:6px;overflow:hidden;background:#fff}
+.df .phone:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(16,105,169,.15)}
+.df .phone select{width:auto;min-width:92px;border:0;border-inline-end:1px solid var(--line);border-radius:0;background:var(--tint)}
+.df .phone input{border:0;border-radius:0}
+.df .phone input:focus,.df .phone select:focus{box-shadow:none}
+.err-t{display:none;font-size:13px;color:#B42318;margin-top:6px}
+.field.err input,.field.err .phone,.field.err .tile-in{border-color:#D92D20}
+.field.err .err-t{display:block}
+.field.err .pills span{border-color:#D92D20}
+.more-tg{display:inline-block;margin-top:18px;background:none;border:0;padding:0;font-weight:600;font-size:15px;color:var(--blue);cursor:pointer}
+.more-tg span{font-weight:400;color:var(--muted)}
+.more{margin-top:16px}
+.hp-f{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.df-go{width:100%;min-height:56px;margin-top:24px;font-size:17px;padding-inline-start:calc(var(--tab) + 20px)}
+.df-fine{margin-top:12px;font-size:13px;color:var(--muted);text-align:center}
+.df-fine a{color:var(--blue)}
+.df-state{display:none}
+.dfw.ok .df,.dfw.bad .df-state.ok{display:none}
+.dfw.ok .df-state.ok,.dfw.bad .df-state.bad{display:block}
+.dfw.bad .df{display:none}
+.df-state h3{font-family:var(--disp);font-weight:400;font-size:clamp(24px,2.4vw,30px);line-height:1.1}
+.df-state>p{margin-top:10px;color:var(--text)}
+.ok-mk{display:block;width:44px;height:44px;position:relative;margin-bottom:16px}
+.ok-mk::before{content:"";position:absolute;left:0;top:2px;width:12px;height:12px;border-radius:50%;background:var(--slate)}
+.ok-mk::after{content:"";position:absolute;left:20px;top:0;width:11px;height:42px;background:var(--blade);transform:skewX(-17deg);border-radius:2px}
+.ok-next{list-style:none;margin-top:22px;border-top:1px solid var(--ink)}
+.ok-next li{padding:12px 0;border-bottom:1px solid var(--line);font-size:15px;color:var(--text)}
+.ok-next b{display:block;color:var(--ink);font-size:15px}
+.df-state .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+@media(max-width:520px){.tiles{grid-template-columns:minmax(0,1fr)}.tile-in{flex-direction:row;align-items:center;padding:12px 14px}.grid2{grid-template-columns:minmax(0,1fr)}}
+
+/* contact page */
+.ct{padding-top:clamp(40px,5vw,72px);padding-bottom:clamp(64px,8vw,104px)}
+.ct-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(32px,6vw,96px);align-items:start}
+.ct h1{font-family:var(--disp);font-weight:400;font-size:clamp(36px,4.6vw,64px);line-height:1.02;letter-spacing:-.01em;margin-top:18px;max-width:12ch}
+.ct .lead{margin-top:18px}
+.chs{list-style:none;margin-top:32px;border-top:1px solid var(--ink)}
+.ch{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:14px;padding:16px 8px 16px 0;border-bottom:1px solid var(--line);transition:background-color .2s}
+a.ch:hover{background:var(--tint)}
+.ch svg{width:24px;height:24px;justify-self:center;fill:none;stroke:var(--navy);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ch svg.wa-ic{fill:var(--wa);stroke:none;width:28px;height:28px}
+.ch b{display:block;font-size:17px;font-weight:700}
+.ch small{display:block;font-size:14px;color:var(--muted);margin-top:1px}
+.ch time{font-variant-numeric:tabular-nums}
+a.ch::after{content:"";width:8px;height:8px;border-top:2px solid var(--blue);border-right:2px solid var(--blue);transform:rotate(45deg);margin-right:8px}
+.ct-form{position:relative}
+.ct-form::before{content:"";position:absolute;top:-36px;bottom:-36px;right:-6%;width:62%;clip-path:polygon(34% 0,100% 0,66% 100%,0 100%);background:var(--blade);z-index:0}
+.fpanel{position:relative;z-index:1;background:#fff;border:1px solid var(--line);border-radius:10px;padding:clamp(24px,3vw,40px);box-shadow:0 40px 80px -50px rgba(11,26,58,.5)}
+.fpanel>h2{font-family:var(--disp);font-weight:400;font-size:clamp(24px,2.2vw,30px);line-height:1.1}
+.fpanel>p{margin-top:8px;font-size:15px;color:var(--muted)}
+.fpanel .dfw{margin-top:24px}
+.next .cols{margin-top:clamp(32px,4vw,48px)}
+.next small{display:block;font-size:14px;font-weight:600;color:var(--blue)}
+.next .h3{margin-top:6px}
+.next p{margin-top:8px;font-size:16px;color:var(--text)}
+@media(max-width:899px){.ct-grid{grid-template-columns:minmax(0,1fr)}.ct-form::before{display:none}}
+</style>
+<section class="ct">
+  <div class="wrap ct-grid">
+    <div>
+      <p class="mk">Book a demo</p>
+      <h1>Book a demo of Optima CRM with our Dubai team.</h1>
+      <p class="lead">See Optima CRM with examples from your own business. A person replies to agree a time.</p>
+      <ul class="chs">
+        <li><a class="ch" href="https://wa.me/971508750960" target="_blank" rel="noopener"><svg class="wa-ic" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg><span><b>+971 50 875 0960</b><small>WhatsApp and phone</small></span></a></li>
+        <li><a class="ch" href="mailto:info@optimaventures.ae"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span><b>info@optimaventures.ae</b><small>Email</small></span></a></li>
+        <li><a class="ch" href="https://www.google.com/maps/search/?api=1&amp;query=Dubai+Silicon+Oasis%2C+Dubai" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span><b>Dubai Silicon Oasis</b><small>Dubai, UAE · Open in Maps</small></span></a></li>
+        <li><div class="ch"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span><b><time data-tz="Asia/Dubai"></time></b><small>Dubai time now</small></span></div></li>
+      </ul>
+    </div>
+    <div class="ct-form">
+      <div class="fpanel">
+        <h2>Request your demo</h2>
+        <p>Takes about a minute. We reply to agree a time.</p>
+        {{FORM:c}}
+      </div>
+    </div>
+  </div>
+</section>
+<section class="sec next" style="border-top:1px solid var(--line)">
+  <div class="wrap">
+    <p class="mk">What happens next</p>
+    <div class="cols">
+      <div><small>We reply</small><h3 class="h3">A person, not a bot</h3><p>Someone from our Dubai team replies on WhatsApp or email to agree a time that suits you.</p></div>
+      <div><small>Your demo</small><h3 class="h3">With your own examples</h3><p>A walkthrough built around your leads and properties, so you see how your team would use it.</p></div>
+      <div><small>Your quote</small><h3 class="h3">A clear quote in AED</h3><p>For the parts you need and the size of your team, with setup and training explained.</p></div>
+    </div>
+  </div>
+</section>
+<section class="sec pr" id="pricing" aria-labelledby="prH">
+  <div class="wrap pr-g">
+    <div>
+      <p class="mk">Pricing</p>
+      <h2 class="h2" id="prH">A quote in AED, for the parts you use</h2>
+      <p class="lead">It depends on which parts you use and the size of your team. Book a demo and we will send you a quote in AED.</p>
+      <div class="btns"><a class="btn navy" href="#contact">Book a demo</a><a class="btn line" href="https://wa.me/971508750960" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg><span><span class="t">Chat on </span>WhatsApp</span></a></div>
+    </div>
+    <ul class="pr-l">
+      <li><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-rows"/></svg></span><b>The parts you use</b><p>Lead Management, Brokerage Platform, Property Management or Developer Platform. Start with one and switch on more when you are ready.</p></li>
+      <li><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-users"/></svg></span><b>The size of your team</b><p>The demo form asks about your agents, units or projects, so the quote fits your business.</p></li>
+      <li><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-doc"/></svg></span><b>Setup and training explained</b><p>Your quote shows how we set up the system and train your team.</p></li>
+    </ul>
+  </div>
+</section>
+<section class="sec su" aria-labelledby="crmSu-c">
+  <div class="wrap">
+    <div class="ms-ih">
+      <div><p class="mk">Getting started</p><h2 class="h2" id="crmSu-c">How we set up Optima CRM for you</h2></div>
+      <p class="lead">Done with you by our Dubai team.</p>
+    </div>
+    <ol class="jrny" data-jrny><li class="j-dot" aria-hidden="true"></li><li class="j-step"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-eye"/></svg></span><h3 class="j-h">Walkthrough</h3><p class="j-line">Your own examples, then a quote in AED</p></li><li class="j-step"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-down"/></svg></span><h3 class="j-h">Setup</h3><p class="j-line">Data imported, portals and lead ads connected</p></li><li class="j-step"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-users"/></svg></span><h3 class="j-h">Training</h3><p class="j-line">Agents and managers ready before you switch</p></li><li class="j-step"><span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-phone"/></svg></span><h3 class="j-h">Support</h3><p class="j-line">WhatsApp, email and phone, plus updates</p></li></ol>
+  </div>
+</section>
+<section class="sec">
+  <div class="wrap faq-grid">
+    <div><p class="mk">Questions</p><h2 class="h2">Questions before you book</h2><p class="lead">Anything else, ask our Dubai team on WhatsApp. A person replies.</p><a class="btn line" href="https://wa.me/971508750960" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>+971 50 875 0960</a></div>
+    <div class="faq">
+      <details><summary>How is it priced?</summary><p>It depends on which parts you use and the size of your team. Book a demo and we will send you a quote in AED.</p></details>
+      <details><summary>Can we start with one part and add more later?</summary><p>Yes. Lead Management, Brokerage Platform, Property Management and Developer Platform share the same contacts, properties and users, so you can start with one and switch on more when you are ready.</p></details>
+      <details><summary>Can you move our data from spreadsheets?</summary><p>Yes. Importing your contacts and listings is part of setup, done by our Dubai team, together with connecting your lead sources and setting up your users.</p></details>
+      <details><summary>Who owns our data?</summary><p>Your data belongs to you. Each client's data is kept separate, and access is by role, so people only see what their job needs.</p></details>
+      <details><summary>Do you serve real estate companies outside the UAE?</summary><p>Yes. We serve Saudi Arabia and the GCC from Dubai. In Spain and across Europe, Optima CRM is served by OptimaSys in Marbella, part of the Optima group.</p></details>
+    </div>
+  </div>
+</section>
+</div>
+</main>
+
+<style>
+/* footer, part one: the close. The ask on the left; on the right the same light as the hero (faint bands at the logo's angle, one key band, the logo's dot) with the ways to reach us on a card */
+.ft-close{position:relative;background:#fff;border-top:1px solid var(--line);--P:clamp(64px,7vw,96px)}
+.ft-cg{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 clamp(24px,3vw,48px);align-items:stretch}
+.ft-ask{padding-block:var(--P)}
+.ft-ask .h2{margin-top:16px;font-size:clamp(30px,3.2vw,46px)}
+.ft-ask .h2 span{display:block;white-space:nowrap}
+.ft-ask .lead{margin-top:20px;max-width:44ch}
+.ft-ask .btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.fc-st{position:relative;display:flex;align-items:center;padding:var(--P) 0 var(--P) clamp(56px,7vw,112px)}
+.fc-light{position:absolute;top:0;bottom:0;left:0;right:calc(-1 * ((100vw - min(100vw, 1344px)) / 2 + var(--pad)));overflow:hidden;pointer-events:none;-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%);mask-image:linear-gradient(90deg,transparent,#000 18%)}
+.fc-beams{position:absolute;top:0;bottom:0;left:-14%;right:0;background:linear-gradient(107deg,transparent 0 22%,rgba(16,105,169,.045) 22% 30%,transparent 30% 46%,rgba(16,105,169,.075) 46% 49.5%,transparent 49.5% 68%,rgba(16,105,169,.05) 68% 80%,transparent 80% 88%,rgba(16,105,169,.06) 88% 90%,transparent 90%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 22%);mask-image:linear-gradient(90deg,transparent,#000 22%)}
+.fc-band{position:absolute;top:0;bottom:0;left:4%;width:calc(var(--s,160px) + 38%);clip-path:polygon(var(--s,160px) 0,100% 0,calc(100% - var(--s,160px)) 100%,0 100%);background:linear-gradient(180deg,rgba(42,122,176,.2),rgba(16,105,169,.08) 62%,rgba(16,105,169,.02))}
+.fc-dot{position:absolute;z-index:2;top:clamp(36px,4.4vw,60px);left:0;width:clamp(40px,3.4vw,48px);aspect-ratio:1;border-radius:50%;background:var(--slate);display:grid;place-items:center;color:#fff}
+.fc-dot svg{width:44%;height:44%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fc-dot::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--slate);opacity:0}
+@media (prefers-reduced-motion:no-preference){.js .fc-beams{animation:drift 26s ease-in-out infinite alternate}.js .fc-dot::after{animation:ring 2.8s ease-out 1.2s infinite}}
+.ft-ch{position:relative;z-index:1;width:100%;max-width:440px;padding:clamp(22px,2.2vw,30px) clamp(22px,2.4vw,32px) clamp(14px,1.4vw,20px);background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 28px 56px -34px rgba(11,26,58,.45)}
+.ft-ch>p{font-size:15px;font-weight:600;color:var(--blue)}
+.ft-ch ul{list-style:none;margin-top:14px;border-top:1px solid var(--ink)}
+.ft-ch li>*{display:block;padding:12px 0;border-bottom:1px solid var(--line)}
+.ft-ch li:last-child>*{border-bottom:0}
+.ft-ch small{display:block;font-size:13px;font-weight:500;color:var(--muted)}
+.ft-ch b{display:block;font-family:var(--disp);font-weight:400;font-size:clamp(17px,1.45vw,21px);line-height:1.2;margin-top:4px;word-break:break-word}
+.ft-ch a b{transition:color .2s}
+.ft-ch a:hover b{color:var(--blue)}
+.ft-ch .wa b{font-size:clamp(21px,2vw,28px)}
+.ft-ch time{font-variant-numeric:tabular-nums}
+body[data-page=contact] .ft-close{display:none}
+/* footer, part two: where everything is */
+.ft-main{color:#fff;background:linear-gradient(180deg,#0F3768 0%,#0B2A55 100%);padding-block:clamp(56px,6vw,80px) 28px}
+.ft-top{display:grid;grid-template-columns:minmax(0,1.35fr) repeat(3,minmax(0,1fr));gap:40px clamp(24px,3vw,48px)}
+.ft-logo img{height:34px;width:auto;filter:brightness(0) invert(1)}
+.ft-about{margin-top:18px;font-size:15px;line-height:1.6;color:rgba(255,255,255,.82);max-width:42ch}
+.ft-main h3{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#9CC3E6}
+.ft-main h3 a:hover{color:#fff}
+.ft-main ul{list-style:none;margin-top:16px;display:grid;gap:11px;font-size:15px}
+.ft-main ul a{color:rgba(255,255,255,.9);background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .3s var(--e),color .2s}
+.ft-main ul a:hover{color:#fff;background-size:100% 1px}
+.sub{margin-top:28px;max-width:400px}
+.sub label{font-size:14px;font-weight:500;color:#9CC3E6}
+.sub-row{display:flex;margin-top:10px;border-radius:999px;overflow:hidden;background:#fff;padding:4px}
+.sub-row input{flex:1;min-width:0;border:0;border-radius:999px;padding:10px 14px;font:inherit;font-size:15px;color:var(--ink);background:transparent}
+.sub-row input:focus{outline:none}
+.sub-row:focus-within{box-shadow:0 0 0 3px rgba(156,195,230,.6)}
+.sub-row button{flex:none;border:0;border-radius:999px;padding:0 20px;font:inherit;font-weight:600;font-size:15px;color:#fff;background:linear-gradient(135deg,#138722,#22A93E);cursor:pointer}
+.sub-n{font-size:13px;color:rgba(255,255,255,.65);margin-top:8px}
+.ft-grp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 clamp(24px,3vw,48px);margin-top:clamp(48px,5vw,64px);padding-top:24px;border-top:1px solid rgba(255,255,255,.22)}
+.ft-grp>p{grid-column:1/-1;font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#9CC3E6;margin-bottom:16px}
+.ft-co{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:2px 12px}
+.ft-co b{font-family:var(--disp);font-weight:400;font-size:clamp(18px,1.5vw,21px)}
+.ft-co time{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.ft-co small{grid-column:1/-1;font-size:14px;color:rgba(255,255,255,.72)}
+.ft-co.us b::after{content:"";display:inline-block;width:.22em;height:.8em;margin-inline-start:.35em;background:#5FB0E8;transform:skewX(-17deg);border-radius:1px}
+.ft-low{display:flex;justify-content:space-between;align-items:center;gap:12px 24px;flex-wrap:wrap;margin-top:clamp(40px,5vw,56px);padding-top:20px;border-top:1px solid rgba(255,255,255,.22);font-size:14px;color:rgba(255,255,255,.75)}
+.ft-low nav{display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.ft-low nav a:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.totop{display:inline-flex;align-items:center;gap:8px;background:none;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 14px;color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.totop::after{content:"";width:7px;height:7px;border-top:2px solid currentColor;border-left:2px solid currentColor;transform:translateY(2px) rotate(45deg)}
+.totop:hover{border-color:#fff}
+@media(max-width:1100px) and (min-width:900px){.ft-top{grid-template-columns:repeat(3,minmax(0,1fr))}.ft-brand{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 48px;align-items:start}.ft-brand .sub{margin-top:0}}
+@media(max-width:899px){
+  .ft-cg{grid-template-columns:minmax(0,1fr)}
+  .ft-ask{padding-bottom:8px}
+  .fc-st{margin-inline:calc(var(--pad) * -1);padding:clamp(76px,18vw,96px) var(--pad) clamp(48px,10vw,64px)}
+  .fc-light{right:0;-webkit-mask-image:linear-gradient(180deg,transparent,#000 24%);mask-image:linear-gradient(180deg,transparent,#000 24%)}
+  .fc-beams{left:0}
+  .fc-band{left:12%;width:calc(var(--s,160px) + 46%)}
+  .fc-dot{top:22px;left:var(--pad);width:38px}
+  .ft-ch{max-width:none}
+  .ft-top{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ft-brand{grid-column:1/-1}
+  .ft-grp{grid-template-columns:minmax(0,1fr);gap:18px}
+}
+@media(max-width:520px){.ft-ask .h2 span{white-space:normal}}
+@media(max-width:420px){.ft-ask .btns .btn{flex:1 1 100%}.ft-ask .btns .btn.navy{padding-inline-start:calc(var(--tab) + 20px)}}
+</style>
+<footer id="footer">
+  <section class="ft-close" aria-labelledby="ftAsk">
+    <div class="wrap ft-cg">
+      <div class="ft-ask">
+        <p class="mk">Book a demo</p>
+        <h2 class="h2" id="ftAsk"><span>One demo.</span> <span>Your own examples.</span> <span>A quote in AED.</span></h2>
+        <p class="lead">Tell us what you want to see. We build the demo around your business.</p>
+        <div class="btns"><a class="btn navy" href="#contact">Book a demo</a><a class="btn line" href="https://wa.me/971508750960" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-wa"/></svg>Chat on WhatsApp</a></div>
+      </div>
+      <div class="fc-st" data-slant>
+      <div class="fc-light" aria-hidden="true"><span class="fc-beams"></span><span class="fc-band"></span></div><i class="fc-dot" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#ni-cal"/></svg></i>
+      <div class="ft-ch">
+        <p>Or reach us directly</p>
+        <ul>
+          <li><a class="wa" href="https://wa.me/971508750960" target="_blank" rel="noopener"><small>WhatsApp and phone</small><b>+971 50 875 0960</b></a></li>
+          <li><a href="mailto:info@optimaventures.ae"><small>Email</small><b>info@optimaventures.ae</b></a></li>
+          <li><a href="https://www.google.com/maps/search/?api=1&amp;query=Dubai+Silicon+Oasis%2C+Dubai" target="_blank" rel="noopener"><small>Office · Open in Maps</small><b>Dubai Silicon Oasis, UAE</b></a></li>
+          <li><div><small>Dubai time now</small><b><time data-tz="Asia/Dubai"></time></b></div></li>
+        </ul>
+      </div>
+      </div>
+    </div>
+  </section>
+  <div class="ft-main">
+    <div class="wrap">
+      <div class="ft-top">
+        <div class="ft-brand">
+          <div>
+            <a class="ft-logo crm-logo" href="#home" aria-label="Optima CRM home"><img src="assets/ocrm-mark.webp" alt="" width="96" height="96" loading="lazy"><span>Optima CRM</span></a>
+            <p class="ft-about">The real estate CRM for brokerages, property managers and developers in the UAE, Saudi Arabia and the GCC. Made, set up and supported by <a href="https://optimaventures.ae" target="_blank" rel="noopener">OptimaVentures</a> in Dubai Silicon Oasis.</p>
+          </div>
+        </div>
+        <nav aria-label="Optima CRM"><h3><a href="#home">Optima CRM</a></h3><ul><li><a href="#lead-management">Lead Management</a></li><li><a href="#brokerage-platform">Brokerage Platform</a></li><li><a href="#property-management">Property Management</a></li><li><a href="#developer-platform">Developer Platform</a></li><li><a href="#mobile-apps">Mobile apps</a></li></ul></nav>
+        <nav aria-label="Get started"><h3>Get started</h3><ul><li><a href="#contact">Book a demo</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#faq">Questions</a></li><li><a href="https://wa.me/971508750960" target="_blank" rel="noopener">WhatsApp</a></li></ul></nav>
+        <nav aria-label="Company"><h3>Company</h3><ul><li><a href="https://optimaventures.ae" target="_blank" rel="noopener">OptimaVentures</a></li><li><a href="https://optimaventures.ae/about/" target="_blank" rel="noopener">About us</a></li><li><a href="https://optimaventures.ae/contact/" target="_blank" rel="noopener">Contact</a></li></ul></nav>
+      </div>
+      <div class="ft-grp">
+        <p>The Optima group</p>
+        <div class="ft-co"><b>Marbella</b><time data-tz="Europe/Madrid"></time><small>OptimaSys · Spain and Europe, technology</small></div>
+        <div class="ft-co us"><b>Dubai</b><time data-tz="Asia/Dubai"></time><small>OptimaVentures · UAE, Saudi Arabia and the GCC</small></div>
+        <div class="ft-co"><b>Lahore</b><time data-tz="Asia/Karachi"></time><small>OptimaGeeks · research and development</small></div>
+      </div>
+      <div class="ft-low">
+        <span>© 2026 OptimaVentures Consultancy FZCO <span class="pv pv-note">Add trade licence number</span></span>
+        <nav aria-label="Legal"><a href="https://me.optima-crm.com/en/privacy" target="_blank" rel="noopener">Privacy Policy</a><a href="https://me.optima-crm.com/en/terms.html" target="_blank" rel="noopener">Terms and Conditions</a><button class="totop" type="button" id="toTop">Back to top</button></nav>
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+<style>
+/* book a demo: a side panel that opens from any demo button */
+.dw{margin:0 0 0 auto;width:min(600px,100vw);max-width:100vw;height:100dvh;max-height:100dvh;border:0;padding:0;background:var(--blade) 0 0/8px 100% no-repeat,#fff;color:var(--ink);box-shadow:-30px 0 80px -30px rgba(11,26,58,.5)}
+.dw[open]{animation:dwIn .5s var(--e)}
+@keyframes dwIn{from{transform:translateX(48px);opacity:0}}
+.dw::backdrop{background:rgba(11,26,58,.55)}
+.dw-in{height:100%;overflow:auto;padding:clamp(24px,3.4vw,44px) clamp(22px,3.4vw,44px) 32px clamp(30px,4vw,52px);overscroll-behavior:contain}
+.dw-h{position:relative;padding-right:52px}
+.dw-h h2{font-family:var(--disp);font-weight:400;font-size:clamp(26px,2.6vw,34px);line-height:1.08;margin-top:12px}
+.dw-h p{margin-top:8px;font-size:15px;color:var(--muted)}
+.dw-x{position:absolute;right:0;top:-6px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:22px;line-height:1;cursor:pointer}
+.dw .dfw{margin-top:26px}
+.dw-or{margin-top:22px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--muted);text-align:center}
+.dw-or a{color:var(--wa);font-weight:600}
+html.dw-open{overflow:hidden}
+@media (prefers-reduced-motion:reduce){.dw[open]{animation:none}}
+</style>
+<dialog class="dw" id="dw" aria-labelledby="dwT">
+  <div class="dw-in">
+    <div class="dw-h">
+      <p class="mk">Book a demo</p>
+      <h2 id="dwT">See Optima CRM with your own examples</h2>
+      <p>Takes about a minute. A person from our Dubai team replies to agree a time, and the demo is built around your business.</p>
+      <button class="dw-x" type="button" id="dwX" aria-label="Close">×</button>
+    </div>
+    {{FORM:d}}
+    <p class="dw-or">Prefer WhatsApp? <a href="https://wa.me/971508750960" target="_blank" rel="noopener">Message +971 50 875 0960</a></p>
+  </div>
+</dialog>
+
+<dialog class="vd" id="vd" aria-label="Product tour">
+  <div class="vd-in"><p class="vd-t" id="vdT"></p><button class="vd-x" type="button" id="vdX" aria-label="Close">×</button><video id="vdV" controls playsinline preload="none"></video></div>
+</dialog>
+<style>
+.vd{border:0;padding:0;background:transparent;max-width:min(1100px,94vw);width:100%;margin:auto}
+.vd::backdrop{background:rgba(11,26,58,.72)}
+.vd-in{position:relative;background:#000;border-radius:8px;overflow:hidden}
+.vd-t{position:absolute;left:16px;top:12px;color:#fff;font-weight:600;font-size:15px;z-index:1}
+.vd-x{position:absolute;right:10px;top:8px;z-index:1;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.9);font-size:24px;line-height:1;cursor:pointer}
+.vd video{display:block;width:100%;aspect-ratio:16/9;background:#000}
+</style>
